@@ -1,5 +1,5 @@
 # TaskPulse — Setup Guide
-*Created by Ajmeroli*
+*Created by Ajmeroli for SSKL*
 
 One app for mobile (Android APK with real alarms) and laptop (web page). All data lives in **your personal Google Sheet**. Meeting recordings go to **your Google Drive**. Everything is free.
 
@@ -17,12 +17,14 @@ package.json, capacitor.config.json → APK build settings
 1. Log in to your **personal** Google account → create a new Google Sheet named `TaskPulse`.
 2. **Extensions → Apps Script**. Delete the sample code and paste all of `apps-script/Code.gs`. Save.
 3. In the function dropdown choose **setup** → **Run** → approve the permissions (Advanced → Go to project).
-4. **View → Logs** (or Execution log) → copy the **TOKEN** shown.
-5. **Deploy → New deployment** → type **Web app** → Execute as: **Me** → Who has access: **Anyone** → Deploy → copy the **Web app URL** (ends with `/exec`).
-6. *(Optional backup)* Run **installDailyEmail** once to get a 9 AM email listing pending tasks.
+   This creates the default admin login: **user `ajmer` / password `123456`**. Change it after your first sign-in.
+4. **Deploy → New deployment** → type **Web app** → Execute as: **Me** → Who has access: **Anyone** → Deploy → copy the **Web app URL** (ends with `/exec`).
+5. *(Optional backup)* Run **installDailyEmail** once. Every user who has an email address set gets a 9 AM list of their pending tasks.
 
-The sheet now has tabs: **Tasks, StatusLog, TimeLog, Recordings, People, Categories**.
-"Anyone" access is safe here: every request must carry your TOKEN, so nobody can read or write without it.
+The sheet now has tabs: **Tasks, StatusLog, TimeLog, Recordings, People, Categories** and a hidden **Users** tab (passwords are stored as salted hashes, never as plain text).
+"Anyone" access is safe here: every request needs a valid login session, and each user only ever gets their own rows back.
+**Upgrading from the first version?** Paste the new Code.gs, run **setup** again, then Deploy → Manage deployments → Edit → Version: **New version**. Your existing rows are assigned to `ajmer`.
+**Forgot the admin password?** In Apps Script, open `resetPasswordManually`, set the user and new password, then Run.
 
 > If you change `Code.gs` later: Deploy → Manage deployments → Edit → Version: **New version**. The URL stays the same.
 
@@ -34,7 +36,8 @@ The sheet now has tabs: **Tasks, StatusLog, TimeLog, Recordings, People, Categor
    `.github/workflows/build-apk.yml` via **Add file → Create new file** and paste its contents.)
 3. Repo **Settings → Pages** → Source: *Deploy from branch* → Branch `main`, folder **/docs** → Save.
 4. After about 1 min your app is at `https://<your-github-name>.github.io/taskpulse/`. Bookmark it, or in Chrome use ⋮ → *Cast, save and share* → *Install page as app*.
-5. Open it → **Settings** → paste the Web app URL + TOKEN → **Save & Sync**.
+5. Open it → login screen → tap **⚙ Server** → paste the Web app URL once → sign in as `ajmer` / `123456`.
+   *Shortcut:* open `docs/index.html` in GitHub (✏️ edit), find `const API_URL='';`, paste your URL between the quotes and commit. After that, nobody needs to enter the server URL on any device.
 
 The code is public, but your data and token are not: both stay in your Sheet and browser.
 
@@ -44,7 +47,7 @@ The code is public, but your data and token are not: both stay in your Sheet and
    (Each upload to `main` also triggers a build.)
 2. Wait about 6–8 min for the green ✓ → open the run → **Artifacts → TaskPulse-APK** → download the zip → unzip → `TaskPulse.apk`.
 3. Send it to your phone (Drive / WhatsApp to self) → open → allow **Install unknown apps** → Install.
-4. Open the app → **Settings** → paste URL + TOKEN → Save & Sync → tap **Allow notifications** → tap **Exact alarm setting** and turn it ON → **Test alarm**.
+4. Open the app → sign in (⚙ Server URL first, unless you set API_URL) → **Settings** → tap **Allow notifications** → tap **Exact alarm setting** and turn it ON → **Test alarm**.
 
 ### Must-do on Indian Android phones (Vivo, Oppo, Xiaomi, Realme, Samsung)
 Without these, the phone's battery saver will kill your alarms:
@@ -53,6 +56,17 @@ Without these, the phone's battery saver will kill your alarms:
 - Recent apps → long-press TaskPulse → **Lock** (Xiaomi/Realme)
 
 ---
+
+## Users & login
+- **Each user has their own dashboard:** their own tasks, time logs, recordings, people master and categories. Nobody can see another user's data.
+- **Admin** (Settings → Users): add a user (ID, name, password, role, optional email), reset a user's password, make admin/user, deactivate. Deactivating or resetting a password signs that user out on all devices.
+- **Every user:** Settings → My account → change password · Sign out.
+- **Web app:** you're signed out 1 hour after signing in (reloading the page doesn't extend it).
+- **Android app:** the first sign-in uses user ID + password. After that the app stays signed in, and every time you open it (or return after more than 1 minute away) it asks for your **fingerprint** only. Your phone's PIN/pattern works as a backup if the fingerprint fails. Turn it off under Settings → My account → Fingerprint unlock.
+- **Sign out** manually → the next open asks for user ID + password again (on both web and Android).
+- **Security:** 5 wrong attempts lock that user ID for 15 minutes. A banner stays on screen while the default password `123456` is in use.
+- **Keep screen awake** (Settings): ON by default while recording a meeting, optional while a task timer runs. Android uses a native keep-awake; the web app uses the browser's Screen Wake Lock (Chrome/Edge; works while the tab is visible). During a recording, **🌙 Dim screen** blacks out the display to save battery (double-tap to wake). Pressing the power button still turns the screen off, so don't press it while recording.
+- **Welcome screen** after every sign-in/unlock (tap to skip). **Congratulations screen with flowers** for 5 seconds whenever a task moves to Completed (tap to close).
 
 ## How it works
 

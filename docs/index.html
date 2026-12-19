@@ -180,10 +180,146 @@ textarea.in{min-height:70px;resize:vertical}
 @media(max-width:600px){.search{flex:1 1 100%;order:-1}.chips{flex:1 1 100%}.kpis{grid-template-columns:repeat(2,1fr)}#list{grid-template-columns:1fr}nav button{min-width:56px;padding:8px 10px}.kpi b{font-size:21px}}
 @media(min-width:1000px){main{padding-bottom:110px}}
 @media print{#bg,nav,.fab,header .sync,.toolbar,.noprint{display:none!important}body,html{background:#fff;color:#000;overflow:visible}main{overflow:visible}.glass{background:#fff;border:1px solid #ccc;box-shadow:none;backdrop-filter:none}.view{display:none!important}.view.on{display:block!important}.li .m,.day h4 span,.mini{color:#444}.wm{color:#999}}
+
+/* ---------- login ---------- */
+body.locked #app,body.locked .fab,body.locked #sheet,body.locked #scrim{visibility:hidden}
+#login{position:fixed;inset:0;z-index:90;display:none;place-items:center;padding:20px}
+body.locked #login,#login.out{display:grid}
+#login.out{animation:lgOut .65s cubic-bezier(.4,0,.2,1) forwards;pointer-events:none}
+@keyframes lgOut{to{opacity:0;transform:scale(1.06);filter:blur(8px)}}
+.lcard{width:min(380px,100%);padding:34px 28px 22px;text-align:center;animation:lgIn .9s cubic-bezier(.2,.8,.2,1) both;border-radius:28px}
+@keyframes lgIn{from{opacity:0;transform:translateY(30px) scale(.96)}}
+.lcard .logo{margin:0 auto 12px;width:58px;height:58px;border-radius:18px;font-size:24px}
+.lt{margin:0;font-size:25px;letter-spacing:.3px}
+.lfield{position:relative;margin-top:24px;text-align:left}
+.lfield>label{font-size:10.5px;letter-spacing:1.2px;text-transform:uppercase;color:var(--mute)}
+#luser{width:100%;border:0;background:none;outline:none;font-size:17px;padding:10px 2px;color:#fff}
+.uline{height:2px;background:rgba(255,255,255,.22);position:relative;overflow:hidden;border-radius:2px}
+.uline::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,var(--acc),var(--acc2));transform:scaleX(0);transform-origin:left;transition:transform .45s cubic-bezier(.2,.8,.2,1)}
+.lfield:focus-within .uline::after{transform:scaleX(1)}
+.lstage{position:relative;transform-origin:0 48px;transition:transform .38s cubic-bezier(.3,.7,.3,1)}
+.lstage.tilt{transform:rotate(7deg)}
+.pwbox{position:relative;height:44px}
+#lpw{position:absolute;inset:0;width:100%;border:0;background:none;outline:none;font-size:17px;padding:10px 40px 10px 2px;color:transparent;caret-color:transparent;letter-spacing:2px}
+.pwbox.show #lpw{color:#fff;caret-color:#fff}
+.pwbox.show #ldots,.pwbox.show #lcaret{display:none}
+#ldots{position:absolute;left:2px;top:50%;margin-top:-4.5px;display:flex;gap:7px;pointer-events:none}
+#ldots i{width:9px;height:9px;border-radius:50%;background:#fff;box-shadow:0 0 10px rgba(124,156,255,.9);display:block;animation:dotIn .28s cubic-bezier(.3,1.7,.5,1)}
+@keyframes dotIn{from{transform:scale(0) translateY(-8px)}}
+#lcaret{position:absolute;top:12px;width:2px;height:20px;background:var(--acc2);border-radius:2px;opacity:0;pointer-events:none;transition:left .15s}
+.pwbox.focus #lcaret{animation:blinkC 1s steps(1) infinite}
+@keyframes blinkC{0%{opacity:1}50%{opacity:0}}
+.leye{position:absolute;right:0;top:6px;width:34px;height:32px;border:0;background:none;color:var(--mute);cursor:pointer;display:grid;place-items:center}
+.leye svg{width:19px;height:19px}
+.lline{display:block;width:100%;height:20px;overflow:visible}
+#lpath{fill:none;stroke:rgba(255,255,255,.25);stroke-width:2;vector-effect:non-scaling-stroke;stroke-linecap:round;transition:stroke .3s}
+.lfield.fl #lpath{stroke:url(#lgrad)}
+.lok{position:absolute;left:50%;top:22px;width:36px;height:36px;margin:-18px 0 0 -18px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#9ff7bf,#22c55e);box-shadow:0 0 30px rgba(74,222,128,.85);transform:scale(0);display:grid;place-items:center;pointer-events:none}
+.lok.on{animation:okIn .45s cubic-bezier(.3,1.6,.5,1) forwards,okPulse 1.1s .4s}
+@keyframes okIn{to{transform:scale(1)}}
+@keyframes okPulse{from{box-shadow:0 0 0 0 rgba(74,222,128,.7),0 0 30px rgba(74,222,128,.85)}to{box-shadow:0 0 0 22px rgba(74,222,128,0),0 0 30px rgba(74,222,128,.85)}}
+.lok svg{width:20px;height:20px}.lok path{fill:none;stroke:#063b1b;stroke-width:3;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:24;stroke-dashoffset:24}
+.lok.on path{animation:draw .4s .35s forwards}
+@keyframes draw{to{stroke-dashoffset:0}}
+.lmsg{min-height:20px;font-size:12.5px;color:#ffb3bf;margin:8px 0 4px;text-align:left;transition:.2s}
+.lmsg.caps{color:var(--warn)}
+.lbtn{width:100%;margin-top:6px;padding:14px;font-size:15px}
+.lbtn.ok{background:linear-gradient(135deg,#86efac,#22c55e)}
+.lbtn .sp{display:inline-block;width:14px;height:14px;border:2px solid rgba(11,16,32,.3);border-top-color:#0b1020;border-radius:50%;animation:spin .7s linear infinite;vertical-align:-2px;margin-right:8px}
+.lcard.shake{animation:shake .45s}
+@keyframes shake{20%,60%{transform:translateX(-8px)}40%,80%{transform:translateX(8px)}}
+.lsrv{margin-top:16px;font-size:12px;color:var(--mute)}
+.lsrv a{cursor:pointer;opacity:.75}
+#lsrvBox{display:none;margin-top:8px;text-align:left}
+#lsrvBox.on{display:block}
+.urow{display:flex;gap:10px;align-items:center;padding:11px 0;border-top:1px solid rgba(255,255,255,.08);flex-wrap:wrap}
+.urow .btn{padding:7px 11px;font-size:12px}
+.av.big{width:46px;height:46px;font-size:16px;margin:0}
+.banner{padding:10px 14px;border-radius:14px;margin:4px 0 12px;display:flex;gap:10px;align-items:center;background:rgba(255,181,71,.16);border:1px solid rgba(255,181,71,.42);font-size:13.5px;animation:cardIn .5s both}
+
+/* ---------- fingerprint lock ---------- */
+#lbio{display:none;padding:6px 0 2px}
+.lcard.bio #lform{display:none}.lcard.bio #lbio{display:block}
+.bioav{width:64px;height:64px;border-radius:50%;margin:14px auto 6px;display:grid;place-items:center;font-weight:800;font-size:22px;color:#0b1020;box-shadow:0 8px 30px rgba(0,0,0,.3)}
+.fp{position:relative;width:118px;height:118px;margin:20px auto 8px;border-radius:50%;display:grid;place-items:center;cursor:pointer;background:radial-gradient(circle,rgba(124,156,255,.22),rgba(124,156,255,.04) 70%);transition:transform .2s}
+.fp:active{transform:scale(.94)}
+.fp::before,.fp::after{content:"";position:absolute;inset:0;border-radius:50%;border:2px solid rgba(94,230,199,.55);animation:ripple 2.4s infinite}
+.fp::after{animation-delay:1.2s}
+.fp svg{width:64px;height:64px;color:#bcd0ff;position:relative;z-index:1;transition:color .3s}
+.fp .scan{position:absolute;left:24px;right:24px;height:3px;border-radius:3px;background:linear-gradient(90deg,transparent,#5ee6c7,transparent);box-shadow:0 0 14px #5ee6c7;top:28px;animation:scan 1.8s ease-in-out infinite;z-index:2}
+@keyframes scan{0%,100%{top:26px;opacity:.2}50%{top:88px;opacity:1}}
+.fp.ok svg{color:#4ade80}.fp.ok .scan,.fp.ok::before,.fp.ok::after{display:none}
+.fp.ok{background:radial-gradient(circle,rgba(74,222,128,.35),rgba(74,222,128,.05) 70%);animation:okPop .5s cubic-bezier(.3,1.6,.5,1)}
+@keyframes okPop{50%{transform:scale(1.15)}}
+.fp.bad svg{color:#ff6b81}.fp.bad{animation:shake .45s}
+.lnk{background:none;border:0;color:var(--mute);font-size:12.5px;margin-top:12px;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+/* ---------- welcome ---------- */
+#welcome{position:fixed;inset:0;z-index:95;display:none;place-items:center;text-align:center;padding:24px;cursor:pointer;overflow:hidden;background:radial-gradient(ellipse at 50% 40%,rgba(40,52,120,.82),rgba(8,12,28,.96));backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px)}
+#welcome.on{display:grid;animation:wIn .5s both}
+#welcome.out{animation:wOut .6s forwards}
+@keyframes wIn{from{opacity:0}}@keyframes wOut{to{opacity:0;transform:scale(1.08);filter:blur(6px)}}
+#wCanvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.wbox{position:relative;z-index:2;max-width:560px}
+.wsun{font-size:76px;line-height:1;display:inline-block;filter:drop-shadow(0 0 26px rgba(255,214,102,.7));animation:sunRise 1s cubic-bezier(.2,1.4,.4,1) both,sunBob 3s 1s ease-in-out infinite}
+@keyframes sunRise{from{transform:translateY(60px) scale(.3) rotate(-40deg);opacity:0}}
+@keyframes sunBob{50%{transform:translateY(-8px) rotate(6deg)}}
+.wwave{display:inline-block;font-size:44px;transform-origin:70% 75%;animation:wave 1.6s .9s ease-in-out 2;margin-left:4px}
+@keyframes wave{0%,100%{transform:rotate(0)}15%,45%{transform:rotate(18deg)}30%,60%{transform:rotate(-10deg)}}
+.wgreet{font-size:20px;color:rgba(235,240,255,.85);margin-top:14px;animation:upIn .7s .35s both}
+.wname{font-size:clamp(38px,10vw,62px);font-weight:800;letter-spacing:.5px;margin:4px 0 6px;line-height:1.1}
+.wname .l{display:inline-block;background:linear-gradient(135deg,#fff,#c9d6ff 40%,#5ee6c7);-webkit-background-clip:text;background-clip:text;color:transparent;animation:letter .7s cubic-bezier(.3,1.7,.5,1) both}
+@keyframes letter{from{opacity:0;transform:translateY(40px) scale(.4) rotate(-12deg)}}
+.wline{color:var(--mute);font-size:15px;animation:upIn .7s 1.1s both}
+@keyframes upIn{from{opacity:0;transform:translateY(16px)}}
+.wchips{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:22px}
+.wchip{padding:9px 14px;border-radius:14px;font-size:13.5px;animation:chipPop .55s cubic-bezier(.3,1.6,.5,1) both}
+.wchip b{font-size:17px;margin-right:4px}
+@keyframes chipPop{from{opacity:0;transform:scale(.4) translateY(20px)}}
+.wtap{margin-top:26px;font-size:12px;color:var(--mute);animation:upIn .6s 1.6s both}
+.wbar{width:160px;height:3px;border-radius:3px;background:rgba(255,255,255,.12);margin:10px auto 0;overflow:hidden}
+.wbar i{display:block;height:100%;background:linear-gradient(90deg,var(--acc),var(--acc2));width:0;animation:wbar 3.6s linear forwards}
+@keyframes wbar{to{width:100%}}
+/* ---------- congratulations + flowers ---------- */
+#congrats{position:fixed;inset:0;z-index:85;display:none;place-items:center;padding:24px;overflow:hidden;cursor:pointer;background:rgba(8,12,28,.55);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px)}
+#congrats.on{display:grid;animation:wIn .35s both}
+#congrats.out{animation:wOut .5s forwards}
+.ccard{position:relative;z-index:3;padding:28px 26px 22px;text-align:center;max-width:380px;width:100%;border-radius:28px;animation:cPop .6s cubic-bezier(.3,1.5,.5,1) both}
+@keyframes cPop{from{opacity:0;transform:scale(.5) translateY(40px)}}
+.ctrophy{font-size:58px;display:inline-block;animation:trophy 1s .2s cubic-bezier(.3,1.6,.5,1) both}
+@keyframes trophy{from{transform:scale(0) rotate(-30deg)}}
+.ctitle{font-size:28px;font-weight:800;margin:6px 0 4px;background:linear-gradient(135deg,#ffd1e8,#ffb547,#ff6b9d);-webkit-background-clip:text;background-clip:text;color:transparent;animation:upIn .6s .3s both}
+.ctask{font-size:15px;margin:8px 0 12px;animation:upIn .6s .45s both;line-height:1.4}
+.cstats{display:flex;gap:7px;justify-content:center;flex-wrap:wrap;animation:upIn .6s .6s both}
+.cstats span{font-size:12px;padding:5px 10px;border-radius:99px;background:rgba(255,255,255,.12)}
+.cbar{height:3px;border-radius:3px;background:rgba(255,255,255,.12);margin-top:18px;overflow:hidden}
+.cbar i{display:block;height:100%;width:100%;background:linear-gradient(90deg,#ff6b9d,#ffb547);transform-origin:left;animation:cbar 5s linear forwards}
+@keyframes cbar{to{transform:scaleX(0)}}
+.flw{position:absolute;z-index:2;pointer-events:none;animation:bloom 1s cubic-bezier(.3,1.5,.5,1) both,sway 3s 1s ease-in-out infinite alternate}
+@keyframes bloom{from{transform:scale(0) rotate(-120deg);opacity:0}}
+@keyframes sway{to{transform:rotate(14deg) scale(1.05)}}
+.flw .pt{transform-box:view-box;transform-origin:50px 50px;animation:petal .7s cubic-bezier(.3,1.5,.5,1) both}
+@keyframes petal{from{transform:scale(0)}}
+.pf{position:absolute;top:-40px;z-index:1;pointer-events:none;animation:fall linear forwards}
+@keyframes fall{0%{transform:translate(0,0) rotate(0)}25%{transform:translate(var(--sx),25vh) rotate(160deg)}50%{transform:translate(calc(var(--sx)*-1),52vh) rotate(320deg)}75%{transform:translate(var(--sx),78vh) rotate(480deg)}100%{transform:translate(0,112vh) rotate(640deg)}}
+
+/* ---------- keep awake + dim ---------- */
+.tog{position:relative;width:46px;height:26px;flex:none}
+.tog input{opacity:0;width:0;height:0}
+.tog span{position:absolute;inset:0;border-radius:99px;background:rgba(255,255,255,.16);transition:.3s;cursor:pointer}
+.tog span::before{content:"";position:absolute;left:3px;top:3px;width:20px;height:20px;border-radius:50%;background:#fff;transition:.3s cubic-bezier(.3,1.4,.5,1);box-shadow:0 2px 6px rgba(0,0,0,.3)}
+.tog input:checked+span{background:linear-gradient(135deg,var(--acc),var(--acc2))}
+.tog input:checked+span::before{transform:translateX(20px)}
+.awrow{display:flex;gap:12px;align-items:center;padding:10px 0;border-top:1px solid rgba(255,255,255,.08)}
+.awrow:first-of-type{border-top:0}
+.awake{display:inline-flex;align-items:center;gap:5px;font-size:11px;padding:3px 9px;border-radius:99px;background:rgba(255,214,102,.18);color:#ffe29a;margin-left:6px;animation:cardIn .4s both}
+#dim{position:fixed;inset:0;z-index:88;background:#000;display:none;place-items:center;text-align:center;color:#555;font-size:13px;user-select:none}
+#dim.on{display:grid}
+#dim b{display:block;font-size:34px;color:#7a2030;font-variant-numeric:tabular-nums;margin:8px 0;font-weight:600}
+#dim .rd{width:10px;height:10px;border-radius:50%;background:#7a2030;display:inline-block;animation:blink 1.4s infinite;margin-right:6px}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
-<body>
+<body class="locked">
 <div id="bg"><div class="blob b1"></div><div class="blob b2"></div><div class="blob b3"></div><div id="bgImg"></div><div id="bgShade"></div></div>
 
 <div id="app">
@@ -195,6 +331,7 @@ textarea.in{min-height:70px;resize:vertical}
   <main>
     <!-- TASKS -->
     <section class="view on" id="v-tasks">
+      <div id="pwBanner"></div>
       <div class="kpis" id="kpis"></div>
       <div class="toolbar">
         <div class="chips" id="filters"></div>
@@ -209,7 +346,8 @@ textarea.in{min-height:70px;resize:vertical}
         <button class="recbtn" id="recBtn"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 15a3 3 0 0 0 3-3V6a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3Zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.92V21h2v-2.08A7 7 0 0 0 19 12h-2Z"/></svg></button>
         <div class="rectime" id="recTime">00:00</div>
         <canvas id="wave"></canvas>
-        <div class="mini" id="recHint">Tap to start · keep the app open and screen on while recording</div>
+        <div class="mini" id="recHint">Tap to start · the screen stays awake while recording</div>
+        <button class="btn gh" id="dimBtn" style="display:none;margin-top:12px">🌙 Dim screen (saves battery)</button>
         <div style="text-align:left;margin-top:16px">
           <label class="f">Link to task</label>
           <select class="in" id="recTask"></select>
@@ -256,13 +394,30 @@ textarea.in{min-height:70px;resize:vertical}
           <div class="mlist" id="cList"></div></div>
       </div>
       <div class="glass sec">
-        <h3>Google Sheet connection</h3>
-        <label class="f">Apps Script Web App URL</label>
-        <input class="in" id="sUrl" placeholder="https://script.google.com/macros/s/…/exec">
-        <label class="f">Token (from setup log)</label>
-        <input class="in" id="sTok" placeholder="20-character token">
-        <div class="acts"><button class="btn pri" id="sSave">Save &amp; Sync</button><button class="btn gh" id="sTest">Test</button></div>
-        <div class="mini" id="sMsg" style="margin-top:8px"></div>
+        <h3>My account <small id="accRole"></small></h3>
+        <div class="row" style="gap:12px"><div class="av big" id="accAv"></div><div><b id="accName"></b><div class="mini" id="accUser"></div></div><button class="btn dg" id="logoutB" style="margin-left:auto">Sign out</button></div>
+        <div id="bioRow" style="display:none;margin-top:14px" class="row"><span style="flex:1">Fingerprint unlock<div class="mini">Open the app with your fingerprint instead of your password</div></span><label class="row mini"><input type="checkbox" id="bioTog"> On</label></div>
+        <label class="f">Change password</label>
+        <div class="g3"><input type="password" class="in" id="pwOld" placeholder="Current password" autocomplete="current-password"><input type="password" class="in" id="pwNew" placeholder="New (min 6)" autocomplete="new-password"><input type="password" class="in" id="pwNew2" placeholder="Confirm new" autocomplete="new-password"></div>
+        <div class="acts"><button class="btn pri" id="pwSave">Update password</button></div>
+        <div class="mini" id="pwMsg" style="margin-top:8px"></div>
+        <label class="f">Server: Apps Script Web App URL (/exec)</label>
+        <div class="row"><input class="in" id="sUrl" placeholder="https://script.google.com/macros/s/…/exec"><button class="btn gh" id="sUrlB">Save</button></div>
+      </div>
+      <div class="glass sec" id="usersSec" style="display:none">
+        <h3>Users <small>admin only · each user sees only their own dashboard</small></h3>
+        <div id="uList"><div class="mini">Loading…</div></div>
+        <label class="f" style="margin-top:16px">Add user</label>
+        <div class="g2"><input class="in" id="nuId" placeholder="User ID (e.g. priya)" autocapitalize="none"><input class="in" id="nuName" placeholder="Display name"></div>
+        <div class="g3" style="margin-top:10px"><input type="password" class="in" id="nuPw" placeholder="Password (min 6)" autocomplete="new-password"><select class="in" id="nuRole"><option value="user">User</option><option value="admin">Admin</option></select><input class="in" id="nuEmail" placeholder="Email (optional)"></div>
+        <div class="acts"><button class="btn pri" id="nuAdd">Add user</button></div>
+        <div class="mini" id="uMsg" style="margin-top:8px"></div>
+      </div>
+      <div class="glass sec">
+        <h3>Keep screen awake <small id="awSup"></small></h3>
+        <div class="awrow"><div style="flex:1">While recording a meeting<div class="mini">Stops the phone/laptop from sleeping or locking, which would cut the recording</div></div><label class="tog"><input type="checkbox" id="awRec"><span></span></label></div>
+        <div class="awrow"><div style="flex:1">While a task timer is running<div class="mini">Optional: the timer keeps counting even if the device sleeps. Turn on only if you want to watch it tick. Uses more battery.</div></div><label class="tog"><input type="checkbox" id="awTmr"><span></span></label></div>
+        <div class="mini" id="awMsg" style="margin-top:6px"></div>
       </div>
       <div class="glass sec">
         <h3>Alarms</h3>
@@ -288,6 +443,43 @@ textarea.in{min-height:70px;resize:vertical}
 <div id="scrim"></div>
 <div class="sheet glass" id="sheet"></div>
 <div class="glass" id="toast"></div>
+<div id="login">
+  <div class="lcard glass" id="lcard">
+    <div class="logo"><span>✓</span></div>
+    <h2 class="lt">TaskPulse</h2>
+    <div class="mini" id="lsub">Sign in to your tasks</div>
+    <div id="lbio">
+      <div class="bioav" id="bioAv"></div>
+      <div style="font-size:17px;font-weight:650" id="bioName"></div>
+      <div class="fp" id="fpBtn"><div class="scan"></div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M12 11c0 3.5-1 6.5-2.6 8.8"/><path d="M8.2 6.6A6 6 0 0 1 18 11c0 1.3-.1 2.6-.4 3.8"/><path d="M5.6 9.2A6.5 6.5 0 0 0 5.3 11c0 2.4-.6 4.6-1.5 6.4"/><path d="M14.9 18.2c-.3 1-.7 2-1.2 2.9"/><path d="M15 11a3 3 0 0 0-6 0c0 2.4-.4 4.6-1.2 6.6"/><path d="M6.9 4.3A9 9 0 0 1 21 11c0 .9 0 1.8-.1 2.7"/><path d="M2.9 14.6A16 16 0 0 0 3 11a9 9 0 0 1 .8-3.7"/></svg></div>
+      <div class="lmsg" id="bioMsg" style="text-align:center"></div>
+      <button class="btn pri lbtn" id="bioBtn">Unlock with fingerprint</button>
+      <button class="lnk" id="bioPw">Use password instead</button>
+    </div>
+    <div id="lform">
+    <div class="lfield"><label for="luser">User ID</label>
+      <input id="luser" autocomplete="username" autocapitalize="none" spellcheck="false">
+      <div class="uline"></div></div>
+    <div class="lfield" id="lpwField"><label for="lpw">Password</label>
+      <div class="lstage" id="lstage">
+        <div class="pwbox" id="lpwBox">
+          <input id="lpw" type="password" autocomplete="current-password">
+          <div id="ldots"></div><span id="lcaret"></span>
+          <button type="button" class="leye" id="leye" title="Show password"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7S1 12 1 12z"/><circle cx="12" cy="12" r="3"/></svg></button>
+          <div class="lok" id="lok"><svg viewBox="0 0 24 24"><path d="M6 12.5l4 4 8-9"/></svg></div>
+        </div>
+        <svg class="lline" viewBox="0 0 300 30" preserveAspectRatio="none"><defs><linearGradient id="lgrad" x1="0" x2="1"><stop offset="0" stop-color="#7c9cff"/><stop offset="1" stop-color="#5ee6c7"/></linearGradient></defs><path id="lpath" d="M0 6 Q150 6 300 6"/></svg>
+      </div>
+    </div>
+    <div class="lmsg" id="lmsg"></div>
+    <button class="btn pri lbtn" id="lbtn">Sign in</button>
+    </div>
+    <div class="lsrv" id="lsrvWrap"><a id="lsrvT">⚙ Server</a><div id="lsrvBox"><input class="in" id="lurl" placeholder="https://script.google.com/macros/s/…/exec"><div class="mini" style="margin-top:6px">Paste your Apps Script Web app URL once. It's saved on this device.</div></div></div>
+  </div>
+</div>
+<div id="welcome"><canvas id="wCanvas"></canvas><div class="wbox" id="wbox"></div></div>
+<div id="congrats"></div>
+<div id="dim"><div><span class="rd"></span>Recording<b id="dimT">00:00</b>Screen dimmed to save battery · double-tap to wake</div></div>
 <div class="wm">Created by Ajmeroli for SSKL</div>
 
 <script>
@@ -297,10 +489,16 @@ const LS={get:(k,d)=>{try{const v=localStorage.getItem(k);return v?JSON.parse(v)
 const STATUSES=['Open','In Progress','On Hold','Completed','Cancelled'];
 const PRI={High:'#ff6b81',Medium:'#7c9cff',Low:'#5ee6c7'};
 const DEF_CATS=['Planning & Analysis','MIS / Reports','Buyer Follow-up','Store Review','Director Ad-hoc','Meeting','Tools & Automation','Team / Interns','Personal'];
-let S=LS.get('tp_state',{tasks:[],timelog:[],recordings:[],statuslog:[],people:[],categories:DEF_CATS});
-let CFG=LS.get('tp_cfg',{apiUrl:'',token:'',digest:'09:00',lead:1,bg:'g1'});
-let OUT=LS.get('tp_outbox',[]);
-let TIMER=LS.get('tp_timer',null);
+/* ▼ Paste your Apps Script /exec URL here once, so nobody has to type it on the login screen */
+const API_URL='';
+const EMPTY=()=>({tasks:[],timelog:[],recordings:[],statuslog:[],people:[],categories:DEF_CATS.slice()});
+let SESSION=LS.get('tp_session',null);
+let CFG=Object.assign({apiUrl:'',digest:'09:00',lead:1,bg:'g1'},LS.get('tp_cfg',{}));
+if(API_URL&&!CFG.apiUrl)CFG.apiUrl=API_URL;
+delete CFG.token;
+const UK=k=>k+'_'+(SESSION?SESSION.user.Username:'guest');
+let S=EMPTY(),OUT=[],TIMER=null;
+function loadUserData(){S=Object.assign(EMPTY(),LS.get(UK('tp_state'),{}));OUT=LS.get(UK('tp_outbox'),[]);TIMER=LS.get(UK('tp_timer'),null)}
 let BGS=LS.get('tp_bgs',[]);
 let view='tasks',filter='today',anaPer='30';
 const pad=n=>String(n).padStart(2,'0');
@@ -316,28 +514,39 @@ const daysBetween=(a,b)=>Math.round((new Date(b+'T00:00')-new Date(a+'T00:00'))/
 const isOpen=t=>t.Status!=='Completed'&&t.Status!=='Cancelled';
 const hue=s=>{let h=0;for(const c of String(s))h=(h*31+c.charCodeAt(0))%360;return h};
 const initials=n=>String(n).replace(/[^A-Za-z0-9\s]/g,' ').trim().split(/\s+/).map(x=>x[0]).join('').slice(0,2).toUpperCase()||'?';
-const saveAll=()=>{LS.set('tp_state',S);LS.set('tp_outbox',OUT);LS.set('tp_timer',TIMER);LS.set('tp_cfg',CFG)};
-const cloud=()=>!!(CFG.apiUrl&&CFG.token);
+const saveAll=()=>{if(SESSION){LS.set(UK('tp_state'),S);LS.set(UK('tp_outbox'),OUT);LS.set(UK('tp_timer'),TIMER)}LS.set('tp_cfg',CFG)};
+const cloud=()=>!!(CFG.apiUrl&&SESSION);
 const native=()=>!!(window.Capacitor&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform());
 function toast(m,ms=2400){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('on'),ms)}
 
 /* ================= SYNC ================= */
+async function rawCall(url,payload){
+  if(!/^https:\/\/script\.google\.com\/macros\/s\/.+\/exec$/.test(url||''))throw new Error('Server URL must look like https://script.google.com/macros/s/…/exec (Apps Script → Deploy → Manage deployments → Web app URL)');
+  let txt;
+  try{const r=await fetch(url,{method:'POST',redirect:'follow',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(payload)});txt=await r.text()}
+  catch(e){throw new Error(navigator.onLine?'Could not reach the server. Check the deployment access is "Anyone".':'You are offline.')}
+  try{return JSON.parse(txt)}catch(e){
+    if(/accounts\.google|ServiceLogin|Sign in/i.test(txt))throw new Error('Google asked for sign-in → deployment access must be "Anyone".');
+    if(/doPost|Script function not found/i.test(txt))throw new Error('Deployed script is old/empty → Deploy → Manage deployments → Edit → Version: New version.');
+    throw new Error('Server returned a page, not data: '+txt.replace(/<[^>]+>/g,' ').replace(/\s+/g,' ').slice(0,140))}
+}
 async function api(action,data){
-  const r=await fetch(CFG.apiUrl,{method:'POST',redirect:'follow',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({token:CFG.token,action,data})});
-  const j=await r.json(); if(!j.ok) throw new Error(j.error||'Server error'); return j.result;
+  const j=await rawCall(CFG.apiUrl,{session:SESSION&&SESSION.token,action,data});
+  if(!j.ok){if(j.error==='SESSION_EXPIRED'){forceLogout('Your session ended. Please sign in again.');throw new Error('Signed out')}throw new Error(j.error||'Server error')}
+  return j.result;
 }
 function setSync(state,txt){$('#syncDot').className='dot '+state;$('#syncTxt').textContent=txt}
 function queue(action,data){if(!cloud()){saveAll();return}OUT.push({action,data});saveAll();flushSoon()}
 let fT;function flushSoon(){clearTimeout(fT);fT=setTimeout(sync,700)}
 let syncing=false;
 async function sync(full){
-  if(!cloud()){setSync('local','Local only');return}
+  if(!cloud()){setSync('local','No server');return}
   if(syncing)return; syncing=true; setSync('busy','Syncing');
   try{
     if(OUT.length){const ops=OUT.slice();await api('batch',{ops});OUT.splice(0,ops.length);saveAll()}
     if(full!==false){const b=await api('bootstrap');
       if(!OUT.length){S.tasks=b.tasks;S.timelog=b.timelog;S.recordings=b.recordings;S.statuslog=b.statuslog;
-        if(b.people.length)S.people=b.people; if(b.categories.length)S.categories=b.categories; saveAll(); render(); scheduleAlarms()}}
+        if(b.people.length)S.people=b.people; if(b.categories.length)S.categories=b.categories; saveAll(); render(); scheduleAlarms(); if($('#welcome').classList.contains('on'))wlStats()}}
     await retryRecs();
     setSync('ok','Synced '+hm(new Date()));
   }catch(e){setSync('err',navigator.onLine?'Sync error':'Offline · '+OUT.length+' queued');console.warn(e)}
@@ -352,7 +561,7 @@ function upsertTask(t){const i=S.tasks.findIndex(x=>x.TaskID===t.TaskID);if(i<0)
 function setStatus(id,st,ev){
   const t=taskById(id);if(!t||t.Status===st)return;
   S.statuslog.push({Timestamp:nowStamp(),TaskID:id,Task:t.Task,FromStatus:t.Status,ToStatus:st});
-  if(st==='Completed'){t.CompletedOn=nowStamp();if(TIMER&&TIMER.taskId===id)stopTimer();confetti(ev);toast('✓ Completed · saved to history')} else t.CompletedOn='';
+  if(st==='Completed'){t.CompletedOn=nowStamp();if(TIMER&&TIMER.taskId===id)stopTimer();setTimeout(()=>showCongrats(t),60)} else t.CompletedOn='';
   t.Status=st;t.UpdatedOn=nowStamp();upsertTask(t);
 }
 function logTime(taskId,minutes,source,note,start,end){
@@ -361,8 +570,8 @@ function logTime(taskId,minutes,source,note,start,end){
   S.timelog.push(l);t.TotalMinutes=String(taskMinutes(taskId));saveAll();queue('addTime',l);render();
 }
 const taskMinutes=id=>S.timelog.filter(l=>l.TaskID===id).reduce((s,l)=>s+(+l.Minutes||0),0);
-function startTimer(id){if(TIMER)stopTimer();TIMER={taskId:id,start:Date.now()};const t=taskById(id);if(t&&t.Status==='Open'){t.Status='In Progress';S.statuslog.push({Timestamp:nowStamp(),TaskID:id,Task:t.Task,FromStatus:'Open',ToStatus:'In Progress'});upsertTask(t)}saveAll();render()}
-function stopTimer(){if(!TIMER)return;const m=(Date.now()-TIMER.start)/60000;const s=new Date(TIMER.start);const id=TIMER.taskId;TIMER=null;saveAll();
+function startTimer(id){if(TIMER)stopTimer();TIMER={taskId:id,start:Date.now()};setTimeout(updateAwake,0);const t=taskById(id);if(t&&t.Status==='Open'){t.Status='In Progress';S.statuslog.push({Timestamp:nowStamp(),TaskID:id,Task:t.Task,FromStatus:'Open',ToStatus:'In Progress'});upsertTask(t)}saveAll();render()}
+function stopTimer(){if(!TIMER)return;const m=(Date.now()-TIMER.start)/60000;const s=new Date(TIMER.start);const id=TIMER.taskId;TIMER=null;saveAll();updateAwake();
   if(m>=0.5)logTime(id,Math.max(1,m),'timer','',hm(s),hm(new Date()));else render();toast('⏱ Logged '+fmtMin(Math.max(1,m)))}
 function delTask(id){S.tasks=S.tasks.filter(t=>t.TaskID!==id);if(TIMER&&TIMER.taskId===id)TIMER=null;saveAll();queue('deleteTask',{TaskID:id});render();scheduleAlarms()}
 
@@ -382,7 +591,7 @@ function filtered(){const td=today(),q=$('#q').value.trim().toLowerCase();
   const pr={High:0,Medium:1,Low:2};
   return a.sort((x,y)=>(isOpen(y)-isOpen(x))||((x.Deadline||'9999')<(y.Deadline||'9999')?-1:(x.Deadline||'9999')>(y.Deadline||'9999')?1:0)||(pr[x.Priority]??1)-(pr[y.Priority]??1))}
 function renderTasks(){
-  const s=stats();
+  renderBanner();const s=stats();
   $('#kpis').innerHTML=[['open','Open',s.open,''],['overdue','Overdue',s.overdue,'bad'],['week','Due today',s.dueToday,'warn'],['done','Done today · '+fmtMin(s.minsToday),s.doneToday,'ok']]
     .map(([f,l,v,c],i)=>`<div class="kpi glass ${c}" data-f="${f}" style="animation:cardIn .5s ${i*.06}s both"><b>${v}</b><small>${l}</small></div>`).join('');
   $$('#kpis .kpi').forEach(k=>k.onclick=()=>{filter=k.dataset.f;render()});
@@ -446,7 +655,7 @@ function openEditor(id){
     const st=$('#eSt').value,prev=t.Status;
     Object.assign(t,{Task:task,Category:$('#eCat').value,Priority:pri,Date:$('#eDate').value,ReminderTime:$('#eRem').value,Deadline:$('#eDl').value,People:getP().join('|'),Notes:$('#eNotes').value,UpdatedOn:nowStamp()});
     if(!id||prev!==st){S.statuslog.push({Timestamp:nowStamp(),TaskID:t.TaskID,Task:t.Task,FromStatus:id?prev:'(new)',ToStatus:st});
-      if(st==='Completed'){t.CompletedOn=nowStamp();confetti(ev)}else t.CompletedOn='';}
+      if(st==='Completed'){t.CompletedOn=nowStamp();setTimeout(()=>showCongrats(t),420)}else t.CompletedOn='';}
     t.Status=st;upsertTask(t);closeSheet();toast(id?'Saved':'Task added');
   };
   if(!id)setTimeout(()=>$('#eTask').focus(),350);
@@ -550,7 +759,7 @@ function renderMeet(){
   const open=S.tasks.filter(isOpen);
   if(!REC){$('#recTask').innerHTML='<option value="">➕ New meeting task</option>'+open.map(t=>`<option value="${t.TaskID}">${esc(t.Task)}</option>`).join('');
     $('#recNew').style.display=$('#recTask').value?'none':'block';recPeopleGet=peopleChips([],$('#recPeople'))}
-  IDB.open().then(()=>IDB.all()).then(pend=>{
+  IDB.open().then(()=>IDB.all()).then(all=>{const pend=all.filter(myRec);
     const items=[...pend.map(p=>({...p,pending:true})),...S.recordings.slice().reverse()];
     $('#recCount').textContent=items.length?items.length+' total':'';
     $('#recList').innerHTML=items.map(r=>`<div class="recitem"><span>🎙️</span><div style="flex:1"><div>${esc(r.Task)}</div><div class="mini">${esc(r.Date)} ${esc(r.Start)}–${esc(r.End)} · ${fmtMin(r.Minutes)}</div>
@@ -566,21 +775,21 @@ $('#recBtn').onclick=async()=>{
     const mime=['audio/webm;codecs=opus','audio/webm','audio/mp4','audio/ogg'].find(m=>window.MediaRecorder&&MediaRecorder.isTypeSupported(m))||'';
     const mr=new MediaRecorder(stream,mime?{mimeType:mime,audioBitsPerSecond:24000}:{});
     const chunks=[];mr.ondataavailable=e=>e.data.size&&chunks.push(e.data);
-    let wl=null;try{wl=await navigator.wakeLock?.request('screen')}catch(e){}
+    let wl=null;
     const ac=new (window.AudioContext||window.webkitAudioContext)(),an=ac.createAnalyser();an.fftSize=256;ac.createMediaStreamSource(stream).connect(an);
     REC={mr,stream,chunks,start:new Date(),ac,an,wl,mime:mr.mimeType||mime||'audio/webm'};
-    mr.onstop=finishRec;mr.start(5000);
+    mr.onstop=finishRec;mr.start(5000);updateAwake();
     $('#recBtn').classList.add('live');$('#recBtn').innerHTML='<svg viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="6" width="12" height="12" rx="2"/></svg>';
-    $('#recHint').textContent='Recording… tap to stop';$('#recTask').disabled=true;drawWave();
+    $('#recHint').textContent='Recording… tap to stop · don\'t press the power button';$('#dimBtn').style.display='inline-block';$('#recTask').disabled=true;drawWave();
   }catch(e){toast('Microphone blocked: allow mic permission');console.warn(e)}
 };
 function drawWave(){if(!REC)return;const c=$('#wave'),x=c.getContext('2d');c.width=c.clientWidth*2;c.height=140;const d=new Uint8Array(REC.an.frequencyBinCount);REC.an.getByteFrequencyData(d);
   x.clearRect(0,0,c.width,c.height);const n=64,w=c.width/n;for(let i=0;i<n;i++){const v=d[i*2]/255,h=Math.max(4,v*c.height*.9);const g=x.createLinearGradient(0,0,0,c.height);g.addColorStop(0,'#ff8fa0');g.addColorStop(1,'#7c9cff');x.fillStyle=g;x.beginPath();x.roundRect?x.roundRect(i*w+2,(c.height-h)/2,w-4,h,4):x.rect(i*w+2,(c.height-h)/2,w-4,h);x.fill()}
-  const s=Math.floor((Date.now()-REC.start)/1000);$('#recTime').textContent=(s>=3600?Math.floor(s/3600)+':':'')+pad(Math.floor(s/60)%60)+':'+pad(s%60);requestAnimationFrame(drawWave)}
+  const s=Math.floor((Date.now()-REC.start)/1000);$('#recTime').textContent=$('#dimT').textContent=(s>=3600?Math.floor(s/3600)+':':'')+pad(Math.floor(s/60)%60)+':'+pad(s%60);requestAnimationFrame(drawWave)}
 async function finishRec(){
-  const R=REC;REC=null;R.stream.getTracks().forEach(t=>t.stop());try{R.ac.close();R.wl&&R.wl.release()}catch(e){}
+  const R=REC;REC=null;updateAwake();R.stream.getTracks().forEach(t=>t.stop());try{R.ac.close();R.wl&&R.wl.release()}catch(e){}
   $('#recBtn').classList.remove('live');$('#recBtn').innerHTML='<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 15a3 3 0 0 0 3-3V6a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3Zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.92V21h2v-2.08A7 7 0 0 0 19 12h-2Z"/></svg>';
-  $('#recHint').textContent='Tap to start · keep the app open and screen on while recording';$('#recTask').disabled=false;$('#recTime').textContent='00:00';
+  $('#recHint').textContent='Tap to start · the screen stays awake while recording';$('#dimBtn').style.display='none';$('#dim').classList.remove('on');$('#recTask').disabled=false;$('#recTime').textContent='00:00';
   const end=new Date(),mins=Math.max(1,Math.round((end-R.start)/60000));
   let id=$('#recTask').value;
   if(!id){const t={TaskID:uid('T'),Task:$('#recTitle').value.trim(),Category:S.categories.includes('Meeting')?'Meeting':(S.categories[0]||''),Priority:'Medium',Date:today(),ReminderTime:'',Deadline:today(),People:(recPeopleGet?recPeopleGet():[]).join('|'),Status:'In Progress',Notes:'Meeting recording',CreatedOn:nowStamp()};
@@ -589,13 +798,14 @@ async function finishRec(){
   if($('#recDone').checked)setStatus(id,'Completed');
   const blob=new Blob(R.chunks,{type:R.mime});const t=taskById(id);
   const ext=R.mime.includes('mp4')?'m4a':R.mime.includes('ogg')?'ogg':'webm';
-  const rec={RecID:uid('R'),TaskID:id,Task:t.Task,Date:today(),Start:hm(R.start),End:hm(end),Minutes:mins,FileName:`${today()}_${hm(R.start).replace(':','')}_${t.Task.replace(/[^\w\- ]+/g,'').slice(0,40)}.${ext}`,mime:R.mime,blob};
+  const rec={RecID:uid('R'),TaskID:id,Task:t.Task,Date:today(),Start:hm(R.start),End:hm(end),Minutes:mins,FileName:`${today()}_${hm(R.start).replace(':','')}_${t.Task.replace(/[^\w\- ]+/g,'').slice(0,40)}.${ext}`,mime:R.mime,blob,Owner:SESSION.user.Username};
   localUrls[rec.RecID]=URL.createObjectURL(blob);
   await IDB.put(rec);toast('🎙️ Saved '+fmtMin(mins)+' · uploading');renderMeet();retryRecs();
 }
-async function retryRecs(){if(!cloud())return;const pend=await IDB.all().catch(()=>[]);
+const myRec=r=>!r.Owner||(SESSION&&r.Owner===SESSION.user.Username);
+async function retryRecs(){if(!cloud())return;const pend=(await IDB.all().catch(()=>[])).filter(myRec);
   for(const r of pend){try{const b64=await new Promise(res=>{const fr=new FileReader();fr.onload=()=>res(fr.result.split(',')[1]);fr.readAsDataURL(r.blob)});
-    const {blob,...meta}=r;const out=await api('uploadRec',{...meta,base64:b64});
+    const {blob,Owner,...meta}=r;const out=await api('uploadRec',{...meta,base64:b64});
     S.recordings.push({...meta,FileUrl:out.FileUrl});delete S.recordings[S.recordings.length-1].mime;saveAll();await IDB.del(r.RecID);toast('Recording uploaded to Drive')}catch(e){console.warn('rec upload',e)}}
   if(view==='meet')renderMeet()}
 
@@ -614,7 +824,7 @@ function renderSet(){
   $('#pList').innerHTML=ml(S.people,'pr')||'<span class="mini">No people yet</span>';$('#cList').innerHTML=ml(S.categories,'cr');
   $$('[data-pr]').forEach(b=>b.onclick=()=>{S.people.splice(+b.dataset.pr,1);saveAll();queue('saveMasters',{people:S.people});renderSet()});
   $$('[data-cr]').forEach(b=>b.onclick=()=>{S.categories.splice(+b.dataset.cr,1);saveAll();queue('saveMasters',{categories:S.categories});renderSet()});
-  $('#sUrl').value=CFG.apiUrl;$('#sTok').value=CFG.token;$('#sDigest').value=CFG.digest||'09:00';$('#sLead').value=String(CFG.lead??1);
+  renderAccount();$('#awRec').checked=CFG.awakeRec!==false;$('#awTmr').checked=!!CFG.awakeTimer;$('#awSup').textContent=awakeSupported()?'':'not supported on this browser';$('#awMsg').textContent=native()?'Android: the screen stays on, but pressing the power button still turns it off. Don\'t press it during a recording.':'Web: works while this tab is visible. If you switch tabs, the screen can sleep again.';$('#sUrl').value=CFG.apiUrl||'';$('#sDigest').value=CFG.digest||'09:00';$('#sLead').value=String(CFG.lead??1);
   $('#nMsg').textContent=native()?'Android app: alarms ring even when the app is closed. Set battery to "Unrestricted" for this app.':'Browser: reminders pop up only while this tab is open. Use the Android app for real alarms.';
 }
 $('#bgFile').onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{
@@ -624,15 +834,6 @@ $('#bgFile').onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new Fil
 const addM=(inp,key)=>{const v=$(inp).value.trim();if(!v||S[key].includes(v))return;S[key].push(v);$(inp).value='';saveAll();queue('saveMasters',{[key]:S[key]});renderSet()};
 $('#pAddB').onclick=()=>addM('#pAdd','people');$('#cAddB').onclick=()=>addM('#cAdd','categories');
 $('#pAdd').onkeydown=e=>e.key==='Enter'&&addM('#pAdd','people');$('#cAdd').onkeydown=e=>e.key==='Enter'&&addM('#cAdd','categories');
-$('#sSave').onclick=async()=>{CFG.apiUrl=$('#sUrl').value.trim();CFG.token=$('#sTok').value.trim();saveAll();
-  if(!cloud()){setSync('local','Local only');$('#sMsg').textContent='Saved. Running in local-only mode.';return}
-  $('#sMsg').textContent='Connecting…';
-  try{const b=await api('bootstrap');
-    if(b.tasks.length===0&&S.tasks.length){ // first connect: push local data up
-      OUT=[...S.tasks.map(t=>({action:'saveTask',data:t})),...S.timelog.map(l=>({action:'addTime',data:l})),{action:'saveMasters',data:{people:S.people,categories:S.categories}},...OUT];saveAll()}
-    await sync();$('#sMsg').textContent='✓ Connected to your Google Sheet';
-  }catch(e){$('#sMsg').textContent='✕ '+e.message}};
-$('#sTest').onclick=async()=>{CFG.apiUrl=$('#sUrl').value.trim();CFG.token=$('#sTok').value.trim();$('#sMsg').textContent='Testing…';try{const b=await api('bootstrap');$('#sMsg').textContent=`✓ OK: ${b.tasks.length} tasks in sheet`}catch(e){$('#sMsg').textContent='✕ '+e.message}};
 $('#sDigest').onchange=()=>{CFG.digest=$('#sDigest').value;saveAll();scheduleAlarms()};
 $('#sLead').onchange=()=>{CFG.lead=+$('#sLead').value;saveAll();scheduleAlarms()};
 
@@ -641,7 +842,7 @@ const LN=()=>window.Capacitor&&(Capacitor.Plugins&&Capacitor.Plugins.LocalNotifi
 const nid=(s,k)=>{let h=7;for(const c of s+'#'+k)h=(h*31+c.charCodeAt(0))|0;return Math.abs(h)%2000000000+1};
 let channelMade=false;
 async function scheduleAlarms(){
-  if(!native())return;const ln=LN();if(!ln)return;
+  if(!native()||!SESSION)return;const ln=LN();if(!ln)return;
   try{
     const p=await ln.checkPermissions();if(p.display!=='granted'){const r=await ln.requestPermissions();if(r.display!=='granted'){$('#nMsg')&&($('#nMsg').textContent='Notifications are blocked. Enable them in Android settings.');return}}
     if(!channelMade){await ln.createChannel({id:'tp_alarm',name:'Task alarms',description:'Task reminders & deadlines',importance:5,visibility:1,vibration:true,lights:true,lightColor:'#7C9CFF'});channelMade=true}
@@ -672,6 +873,85 @@ $('#sExact').onclick=async()=>{const ln=LN();if(native()&&ln&&ln.changeExactNoti
 $('#sTestN').onclick=async()=>{if(native()){const ln=LN();await scheduleAlarms();await ln.schedule({notifications:[{id:2,title:'⏰ TaskPulse test alarm',body:'Alarms are working.',channelId:'tp_alarm',schedule:{at:new Date(Date.now()+5000),allowWhileIdle:true}}]});toast('Alarm in 5 sec: lock the phone to test')}
   else if(Notification.permission==='granted')setTimeout(()=>new Notification('⏰ TaskPulse test',{body:'Browser reminders are working.'}),3000);else toast('Allow notifications first')};
 
+
+/* ================= KEEP AWAKE ================= */
+const KA=()=>native()&&window.Capacitor&&(Capacitor.Plugins&&Capacitor.Plugins.KeepAwake||Capacitor.registerPlugin&&Capacitor.registerPlugin('KeepAwake'));
+const AWAKE={on:false,lock:null};
+const awakeSupported=()=>native()?!!KA():('wakeLock' in navigator);
+async function updateAwake(){
+  const need=!!SESSION&&((REC&&CFG.awakeRec!==false)||(TIMER&&CFG.awakeTimer));
+  try{
+    if(native()){const k=KA();if(!k)return;if(need&&!AWAKE.on){await k.keepAwake();AWAKE.on=true}else if(!need&&AWAKE.on){await k.allowSleep();AWAKE.on=false}}
+    else if('wakeLock' in navigator){
+      if(need&&!AWAKE.lock&&document.visibilityState==='visible'){AWAKE.lock=await navigator.wakeLock.request('screen');AWAKE.on=true;AWAKE.lock.addEventListener('release',()=>{AWAKE.lock=null;AWAKE.on=false;render()})}
+      else if(!need&&AWAKE.lock){await AWAKE.lock.release();AWAKE.lock=null;AWAKE.on=false}}
+  }catch(e){console.warn('keep awake',e)}
+  if(!document.body.classList.contains('locked'))$('#hSub')&&render();
+}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)updateAwake()});   // browser drops the lock when hidden → take it back
+$('#awRec').onchange=()=>{CFG.awakeRec=$('#awRec').checked;saveAll();updateAwake()};
+$('#awTmr').onchange=()=>{CFG.awakeTimer=$('#awTmr').checked;saveAll();updateAwake();toast(CFG.awakeTimer?'Screen stays awake while a timer runs':'Timer no longer keeps the screen awake')};
+$('#dimBtn').onclick=()=>{$('#dim').classList.add('on')};
+let dimTap=0;$('#dim').addEventListener('click',()=>{const n=Date.now();if(n-dimTap<400)$('#dim').classList.remove('on');dimTap=n});
+
+/* ================= WELCOME ================= */
+const QUOTES=["Let's make today count.","Small steps, big results.","One task at a time. You've got this.","Plan the work, then work the plan.","Great things are done by a series of small things.","Focus on progress, not perfection."];
+let wlTimer=null,wlRAF=null;
+function wlStats(){const s=stats();const c=$('#wchips');if(!c)return;
+  const items=[[s.open,'open tasks','rgba(124,156,255,.25)'],[s.dueToday,'due today','rgba(255,181,71,.25)'],[s.overdue,'overdue','rgba(255,107,129,.25)'],[s.doneToday,'done today','rgba(74,222,128,.25)']].filter((x,i)=>i===0||x[0]>0);
+  c.innerHTML=items.map((x,i)=>`<div class="wchip glass" style="background:${x[2]};animation-delay:${1.25+i*.12}s"><b>${x[0]}</b>${x[1]}</div>`).join('')}
+function showWelcome(){
+  const w=$('#welcome'),h=new Date().getHours(),u=SESSION.user;
+  const [greet,icon]=h<12?['Good morning','🌅']:h<17?['Good afternoon','☀️']:h<21?['Good evening','🌇']:['Working late','🌙'];
+  const first=(u.Name||u.Username).split(' ')[0];
+  $('#wbox').innerHTML=`<div><span class="wsun">${icon}</span></div><div class="wgreet">${greet},</div>
+    <div class="wname">${[...first].map((ch,i)=>`<span class="l" style="animation-delay:${.45+i*.07}s">${ch===' '?'&nbsp;':esc(ch)}</span>`).join('')}<span class="wwave">👋</span></div>
+    <div class="wline">${QUOTES[Math.floor(Math.random()*QUOTES.length)]}</div>
+    <div class="wchips" id="wchips"></div>
+    <div class="wtap">Tap anywhere to continue<div class="wbar"><i></i></div></div>`;
+  wlStats();w.classList.remove('out');w.classList.add('on');wlParticles();
+  clearTimeout(wlTimer);wlTimer=setTimeout(hideWelcome,3800);
+}
+function hideWelcome(){const w=$('#welcome');if(!w.classList.contains('on'))return;clearTimeout(wlTimer);w.classList.add('out');setTimeout(()=>{w.classList.remove('on','out');cancelAnimationFrame(wlRAF)},600)}
+$('#welcome').onclick=hideWelcome;
+function wlParticles(){
+  const c=$('#wCanvas'),x=c.getContext('2d'),dpr=Math.min(2,devicePixelRatio||1);c.width=innerWidth*dpr;c.height=innerHeight*dpr;x.scale(dpr,dpr);
+  const W=innerWidth,H=innerHeight,cols=['#7c9cff','#5ee6c7','#ffb547','#ff6b9d','#c23cff','#fff6a8'],P=[];
+  for(let i=0;i<90;i++){const a=Math.random()*Math.PI*2,v=4+Math.random()*9;P.push({k:'c',x:W/2,y:H*.38,vx:Math.cos(a)*v,vy:Math.sin(a)*v-4,r:Math.random()*Math.PI,vr:(Math.random()-.5)*.3,w:6+Math.random()*7,h:3+Math.random()*5,c:cols[i%6],d:Math.random()*8})}
+  for(let i=0;i<26;i++)P.push({k:'b',x:Math.random()*W,y:H+Math.random()*H*.6,vy:-(.6+Math.random()*1.4),r:3+Math.random()*10,c:cols[i%6],ph:Math.random()*6});
+  for(let i=0;i<34;i++)P.push({k:'s',x:Math.random()*W,y:Math.random()*H,r:.6+Math.random()*1.6,ph:Math.random()*6});
+  const t0=performance.now();
+  (function f(t){const e=(t-t0)/1000;x.clearRect(0,0,W,H);
+    for(const p of P){
+      if(p.k==='c'){if(e*60<p.d)continue;p.vy+=.18;p.vx*=.985;p.vy*=.985;p.x+=p.vx;p.y+=p.vy;p.r+=p.vr;x.save();x.translate(p.x,p.y);x.rotate(p.r);x.globalAlpha=Math.max(0,1-e/3.4);x.fillStyle=p.c;x.fillRect(-p.w/2,-p.h/2,p.w,p.h*Math.abs(Math.cos(p.r*2)));x.restore()}
+      else if(p.k==='b'){p.y+=p.vy;const bx=p.x+Math.sin(e*1.5+p.ph)*14;x.globalAlpha=.35;x.strokeStyle=p.c;x.lineWidth=1.5;x.beginPath();x.arc(bx,p.y,p.r,0,7);x.stroke();x.globalAlpha=.12;x.fillStyle=p.c;x.fill()}
+      else{x.globalAlpha=.3+.7*Math.abs(Math.sin(e*2+p.ph));x.fillStyle='#fff';x.beginPath();x.arc(p.x,p.y,p.r,0,7);x.fill()}}
+    x.globalAlpha=1;if(e<4.4)wlRAF=requestAnimationFrame(f)})(t0);
+}
+
+/* ================= CONGRATULATIONS + FLOWERS ================= */
+const FCOL=[['#ff6b9d','#ffc2d9'],['#ffb547','#ffe3a8'],['#c23cff','#e9b8ff'],['#ff5f6d','#ffb3ba'],['#7c9cff','#cdd9ff'],['#ff8fab','#fff0f5'],['#f9a8d4','#fde7f3']];
+const CHEERS=['Congratulations!','Well done!','Brilliant work!','Nailed it!','Task smashed!','Awesome!'];
+function flowerSVG(size,delay){const [c1,c2]=FCOL[Math.floor(Math.random()*FCOL.length)],n=5+Math.floor(Math.random()*3),id='g'+Math.random().toString(36).slice(2,7);
+  let pet='';for(let i=0;i<n;i++)pet+=`<g transform="rotate(${i*360/n} 50 50)"><ellipse class="pt" cx="50" cy="27" rx="13" ry="23" fill="url(#${id})" style="animation-delay:${delay+.15+i*.06}s"/></g>`;
+  return`<svg width="${size}" height="${size}" viewBox="0 0 100 100"><defs><radialGradient id="${id}" cx="50%" cy="85%" r="90%"><stop offset="0" stop-color="${c2}"/><stop offset="1" stop-color="${c1}"/></radialGradient></defs>${pet}<circle cx="50" cy="50" r="11" fill="#ffd166"/><circle cx="50" cy="50" r="11" fill="none" stroke="#f59e0b" stroke-width="2" stroke-dasharray="2 3"/><circle cx="46" cy="46" r="3" fill="#fff6" /></svg>`}
+let cTimer=null;
+function showCongrats(t){
+  const el=$('#congrats'),W=innerWidth,H=innerHeight,s=stats(),mins=taskMinutes(t.TaskID);
+  let late='';if(t.Deadline){const d=daysBetween(t.Deadline,(t.CompletedOn||nowStamp()).slice(0,10));late=d<=0?'<span>✅ On time</span>':`<span>⏰ ${d}d after deadline</span>`}
+  let html=`<div class="ccard glass"><div class="ctrophy">🏆</div><div class="ctitle">${CHEERS[Math.floor(Math.random()*CHEERS.length)]}</div>
+    <div class="ctask">You completed<br><b>${esc(t.Task)}</b></div>
+    <div class="cstats">${late}${mins?`<span>⏱ ${fmtMin(mins)} logged</span>`:''}<span>🔥 ${s.doneToday} done today</span></div><div class="cbar"><i></i></div></div>`;
+  const spots=[[.08,.12],[.82,.08],[.04,.62],[.86,.58],[.18,.86],[.7,.86],[.45,.04],[.92,.33],[.02,.36],[.5,.92]];
+  spots.forEach(([fx,fy],i)=>{const sz=54+Math.random()*50;html+=`<div class="flw" style="left:${fx*W-sz/2+ (Math.random()*30-15)}px;top:${fy*H-sz/2}px;animation-delay:${.1+i*.09}s,${1+i*.1}s">${flowerSVG(sz,.1+i*.09)}</div>`});
+  for(let i=0;i<34;i++){const [c1,c2]=FCOL[i%FCOL.length],sz=10+Math.random()*12;
+    html+=`<div class="pf" style="left:${Math.random()*100}vw;--sx:${20+Math.random()*50}px;animation-duration:${3.2+Math.random()*2.4}s;animation-delay:${Math.random()*1.8}s"><svg width="${sz}" height="${sz*1.5}" viewBox="0 0 20 30"><path d="M10 0C18 8 18 22 10 30C2 22 2 8 10 0Z" fill="${Math.random()<.5?c1:c2}" opacity=".9"/></svg></div>`}
+  el.innerHTML=html;el.classList.remove('out');el.classList.add('on');
+  try{navigator.vibrate&&navigator.vibrate([30,60,30])}catch(e){}
+  clearTimeout(cTimer);cTimer=setTimeout(hideCongrats,5000);
+}
+function hideCongrats(){const el=$('#congrats');if(!el.classList.contains('on'))return;clearTimeout(cTimer);el.classList.add('out');setTimeout(()=>{el.classList.remove('on','out');el.innerHTML=''},500)}
+$('#congrats').onclick=hideCongrats;
 /* ================= FX + NAV ================= */
 function confetti(ev){const x=ev&&ev.clientX||innerWidth/2,y=ev&&ev.clientY||innerHeight/2;const cs=['#7c9cff','#5ee6c7','#ffb547','#ff6b81','#c23cff','#fff'];
   for(let i=0;i<28;i++){const p=document.createElement('div');p.className='cf';p.style.left=x+'px';p.style.top=y+'px';p.style.background=cs[i%cs.length];
@@ -680,13 +960,158 @@ const TITLES={tasks:'Tasks',meet:'Meeting recorder',ana:'Where my time goes',log
 function go(v){view=v;$$('.view').forEach(s=>s.classList.toggle('on',s.id==='v-'+v));$$('#nav button').forEach(b=>b.classList.toggle('on',b.dataset.v===v));$('#fab').style.display=v==='tasks'?'grid':'none';$('main').scrollTop=0;render()}
 $$('#nav button').forEach(b=>b.onclick=()=>go(b.dataset.v));
 function render(){$('#hTitle').textContent=TITLES[view];
-  $('#hSub').textContent=new Date().toLocaleDateString('en-IN',{weekday:'long',day:'numeric',month:'short'})+(TIMER?' · ⏱ timer running':'');
+  $('#hSub').textContent=(SESSION?SESSION.user.Name+' · ':'')+new Date().toLocaleDateString('en-IN',{weekday:'long',day:'numeric',month:'short'})+(TIMER?' · ⏱ timer running':'')+(AWAKE.on?' · 🔆 awake':'');
   ({tasks:renderTasks,meet:renderMeet,ana:renderAna,log:renderLog,set:renderSet})[view]()}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden){render();sync()}});
 document.addEventListener('keydown',e=>{if(e.key==='Escape')closeSheet();if(e.key==='n'&&e.altKey){e.preventDefault();openEditor()}});
 if(native()){const ln=LN();ln&&ln.addListener&&ln.addListener('localNotificationActionPerformed',a=>{const id=a.notification.extra&&a.notification.extra.taskId;go('tasks');if(id)setTimeout(()=>openEditor(id),400)})}
 
-applyBg();render();sync();scheduleAlarms();
+
+/* ================= ACCOUNT + USERS ================= */
+function renderBanner(){const b=$('#pwBanner');if(!b)return;
+  b.innerHTML=SESSION&&SESSION.defaultPw?`<div class="banner">🔒 <span>You're still using the default password. Anyone who guesses it can open your tasks.</span><button class="btn gh" id="pwGo" style="margin-left:auto;padding:7px 12px;white-space:nowrap">Change now</button></div>`:'';
+  const g=$('#pwGo');if(g)g.onclick=()=>{go('set');setTimeout(()=>{$('#pwOld').scrollIntoView({behavior:'smooth',block:'center'});$('#pwOld').focus()},300)}}
+function renderAccount(){if(!SESSION)return;const u=SESSION.user;
+  $('#accName').textContent=u.Name;$('#accUser').textContent='@'+u.Username+(native()?' · Android':' · web session ends '+hm(new Date(SESSION.exp)));
+  $('#bioRow').style.display=native()?'flex':'none';$('#bioTog').checked=!!SESSION.bio;$('#accRole').textContent=u.Role==='admin'?'Admin':'User';
+  $('#accAv').textContent=initials(u.Name||u.Username);$('#accAv').style.background=`hsl(${hue(u.Username)} 75% 72%)`;
+  $('#usersSec').style.display=u.Role==='admin'?'block':'none';if(u.Role==='admin')loadUsers()}
+async function loadUsers(){
+  try{const us=await api('listUsers');
+    $('#uList').innerHTML=us.map(u=>{const self=u.Username===SESSION.user.Username,off=u.Active==='N';
+      return`<div class="urow" style="${off?'opacity:.55':''}"><div class="av" style="background:hsl(${hue(u.Username)} 75% 72%);margin:0">${esc(initials(u.Name||u.Username))}</div>
+      <div style="flex:1;min-width:150px"><b>${esc(u.Name||u.Username)}</b> <span class="mini">@${esc(u.Username)} · ${u.Role==='admin'?'Admin':'User'}${off?' · inactive':''}${self?' · you':''}</span><div class="mini">Last login: ${esc(u.LastLogin||'never')}${u.Email?' · '+esc(u.Email):''}</div></div>
+      ${self?'':`<button class="btn gh" data-ua="pw" data-u="${esc(u.Username)}">Reset password</button><button class="btn gh" data-ua="role" data-u="${esc(u.Username)}" data-v="${u.Role==='admin'?'user':'admin'}">${u.Role==='admin'?'Make user':'Make admin'}</button><button class="btn ${off?'gh':'dg'}" data-ua="act" data-u="${esc(u.Username)}" data-v="${off?'Y':'N'}">${off?'Activate':'Deactivate'}</button>`}</div>`}).join('');
+    $$('[data-ua]').forEach(b=>b.onclick=async()=>{const u=b.dataset.u,a=b.dataset.ua,d={Username:u};
+      if(a==='pw'){const p=prompt('New password for '+u+' (min 6 characters)');if(!p)return;d.password=p}
+      if(a==='role')d.Role=b.dataset.v;
+      if(a==='act'){if(b.dataset.v==='N'&&!confirm('Deactivate '+u+'? They will be signed out and cannot log in.'))return;d.Active=b.dataset.v}
+      try{await api('saveUser',d);toast('✓ Updated '+u);loadUsers()}catch(e){toast(e.message)}});
+  }catch(e){$('#uList').innerHTML=`<div class="mini">${esc(e.message)}</div>`}}
+$('#nuAdd').onclick=async()=>{const d={Username:$('#nuId').value.trim().toLowerCase(),Name:$('#nuName').value.trim(),password:$('#nuPw').value,Role:$('#nuRole').value,Email:$('#nuEmail').value.trim()};
+  if(!d.Username||!d.password){$('#uMsg').textContent='✕ User ID and password are required';return}
+  $('#uMsg').textContent='Adding…';
+  try{await api('saveUser',d);$('#uMsg').textContent=`✓ ${d.Username} added. They sign in with this ID and get their own empty dashboard.`;['#nuId','#nuName','#nuPw','#nuEmail'].forEach(x=>$(x).value='');loadUsers()}
+  catch(e){$('#uMsg').textContent='✕ '+e.message}};
+$('#pwSave').onclick=async()=>{const o=$('#pwOld').value,n=$('#pwNew').value,n2=$('#pwNew2').value;
+  if(!o){$('#pwMsg').textContent='✕ Enter your current password';return}
+  if(n.length<6){$('#pwMsg').textContent='✕ New password must be at least 6 characters';return}
+  if(n!==n2){$('#pwMsg').textContent='✕ New passwords do not match';return}
+  $('#pwMsg').textContent='Updating…';
+  try{await api('changePassword',{old:o,new:n});SESSION.defaultPw=false;LS.set('tp_session',SESSION);['#pwOld','#pwNew','#pwNew2'].forEach(x=>$(x).value='');$('#pwMsg').textContent='✓ Password changed';renderBanner()}
+  catch(e){$('#pwMsg').textContent='✕ '+e.message}};
+$('#sUrlB').onclick=()=>{CFG.apiUrl=$('#sUrl').value.trim();saveAll();toast('Server saved');sync()};
+$('#logoutB').onclick=()=>{if(confirm('Sign out of TaskPulse?'))logout()};
+
+/* ================= LOGIN ================= */
+const lpw=$('#lpw'),ldots=$('#ldots'),lbox=$('#lpwBox'),lstage=$('#lstage'),lbtn=$('#lbtn');
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
+let lgBusy=false;
+function lgDots(){const n=lpw.value.length;while(ldots.children.length<n)ldots.appendChild(document.createElement('i'));while(ldots.children.length>n)ldots.lastChild.remove();$('#lcaret').style.left=(2+n*16)+'px'}
+function lgMsg(m,cls){$('#lmsg').textContent=m||'';$('#lmsg').className='lmsg'+(cls?' '+cls:'')}
+function lgPath(y0,y1,ms){return new Promise(r=>{const p=$('#lpath'),t0=performance.now();(function f(t){const k=Math.min(1,(t-t0)/ms),e=1-Math.pow(1-k,3),y=y0+(y1-y0)*e;p.setAttribute('d',`M0 6 Q150 ${y.toFixed(2)} 300 6`);k<1?requestAnimationFrame(f):r()})(t0)})}
+lpw.addEventListener('input',()=>{lgDots();if($('#lmsg').className==='lmsg')lgMsg('')});
+lpw.addEventListener('focus',()=>{lbox.classList.add('focus');$('#lpwField').classList.add('fl')});
+lpw.addEventListener('blur',()=>{lbox.classList.remove('focus');$('#lpwField').classList.remove('fl')});
+['keydown','keyup'].forEach(ev=>lpw.addEventListener(ev,e=>{if(!e.getModifierState)return;const c=e.getModifierState('CapsLock');if(c)lgMsg('Caps Lock is on','caps');else if($('#lmsg').classList.contains('caps'))lgMsg('')}));
+$('#luser').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();lpw.focus()}});
+lpw.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();doLogin()}});
+$('#leye').onclick=()=>{const on=lbox.classList.toggle('show');lpw.type=on?'text':'password';lpw.focus()};
+$('#lsrvT').onclick=()=>$('#lsrvBox').classList.toggle('on');
+lbtn.onclick=doLogin;
+async function doLogin(){
+  if(lgBusy)return;const u=$('#luser').value.trim().toLowerCase(),p=lpw.value;
+  if($('#lurl').value.trim()){CFG.apiUrl=$('#lurl').value.trim();saveAll()}
+  if(!u||!p){lgMsg(!u?'Enter your user ID':'Enter your password');shakeCard();(!u?$('#luser'):lpw).focus();return}
+  lgBusy=true;lbtn.innerHTML='<span class="sp"></span>Signing in…';
+  let j;
+  try{j=await rawCall(CFG.apiUrl,{action:'login',data:{username:u,password:p,platform:native()?'android':'web'}})}
+  catch(e){lgBusy=false;lbtn.textContent='Sign in';lgMsg(e.message);shakeCard();if(/URL/.test(e.message))$('#lsrvBox').classList.add('on');return}
+  lbtn.textContent='Sign in';
+  if(j.ok){SESSION={token:j.result.token,exp:j.result.exp,user:j.result.user,defaultPw:j.result.defaultPw,bio:await bioAvailable()};LS.set('tp_session',SESSION);LS.set('tp_lastUser',u);await lgSuccess()}
+  else if(j.error==='WRONG_LOGIN')await lgFail('Wrong user ID or password');
+  else{lgBusy=false;lgMsg(j.error);shakeCard()}
+}
+function shakeCard(){const c=$('#lcard');c.classList.remove('shake');void c.offsetWidth;c.classList.add('shake')}
+async function lgFail(msg){
+  lpw.blur();lbox.classList.remove('show');lpw.type='password';lgMsg(msg);
+  const dots=[...ldots.children];
+  await lgPath(6,26,230);                       // underline sags
+  lgPath(26,6,300);lstage.classList.add('tilt'); // …and tilts into a ramp
+  const W=lstage.offsetWidth;
+  dots.forEach((d,i)=>{const run=W-(2+i*16)+40;
+    d.animate([{transform:'translate(0,0)'},
+      {transform:'translate(0,19px)',offset:.24,easing:'cubic-bezier(.55,0,1,.45)'},
+      {transform:'translate(3px,14px)',offset:.31,easing:'cubic-bezier(0,.55,.45,1)'},
+      {transform:'translate(6px,19px)',offset:.38,easing:'cubic-bezier(.5,0,.9,.5)'},
+      {transform:`translate(${run}px,19px)`,opacity:0}],
+      {duration:1250,delay:140+(dots.length-1-i)*55,fill:'forwards'})});
+  await wait(1700);lstage.classList.remove('tilt');lpw.value='';lgDots();
+  await wait(320);lgBusy=false;lpw.focus();
+}
+async function lgSuccess(){
+  const dots=[...ldots.children],cx=lbox.offsetWidth/2;
+  dots.forEach((d,i)=>{const dx=cx-(2+i*16+4.5);d.animate([{transform:'none'},{transform:`translate(${dx}px,0) scale(.7)`,offset:.8},{transform:`translate(${dx}px,0) scale(.2)`,opacity:0}],{duration:520,delay:i*22,easing:'cubic-bezier(.5,0,.2,1)',fill:'forwards'})});
+  await wait(380+dots.length*22);$('#lok').classList.add('on');
+  lbtn.classList.add('ok');lbtn.textContent='✓ Signed in';
+  await wait(1050);
+  $('#login').classList.add('out');enterApp(true);
+  await wait(700);$('#login').classList.remove('out');resetLogin();
+  if(SESSION&&SESSION.bio)setTimeout(()=>toast('👆 Next time, just use your fingerprint',3500),4300);
+}
+function resetLogin(){lgBusy=false;lpw.value='';lgDots();$('#lok').classList.remove('on');lbtn.classList.remove('ok');lbtn.textContent='Sign in';lgMsg('');lbox.classList.remove('show');lpw.type='password';$('#lpath').setAttribute('d','M0 6 Q150 6 300 6')}
+function showLogin(msg){document.body.classList.add('locked');closeSheet();resetLogin();$('#lcard').classList.remove('bio');$('#lsub').textContent='Sign in to your tasks';$('#lsrvWrap').style.display='';
+  $('#luser').value=LS.get('tp_lastUser','')||'';$('#lurl').value=CFG.apiUrl||'';$('#lsrvBox').classList.toggle('on',!CFG.apiUrl);
+  if(msg)lgMsg(msg);setTimeout(()=>($('#luser').value?lpw:$('#luser')).focus(),400)}
+async function cancelAlarms(){try{const ln=native()&&LN();if(ln){const p=await ln.getPending();if(p.notifications.length)await ln.cancel({notifications:p.notifications.map(n=>({id:n.id}))})}}catch(e){}}
+function clearSession(){delete document.body.dataset.entered;setTimeout(updateAwake,0);if(REC)try{REC.mr.stop()}catch(e){}cancelAlarms();SESSION=null;localStorage.removeItem('tp_session');S=EMPTY();OUT=[];TIMER=null;setSync('','Signed out')}
+function logout(){const tok=SESSION&&SESSION.token;saveAll();if(tok&&CFG.apiUrl)rawCall(CFG.apiUrl,{session:tok,action:'logout'}).catch(()=>{});clearSession();showLogin('Signed out')}
+function forceLogout(msg){saveAll();clearSession();showLogin(msg)}
+function enterApp(welcome){
+  loadUserData();
+  // one-time: bring data from the old single-user version into the admin's account
+  const leg=localStorage.getItem('tp_state');
+  if(leg&&SESSION.user.Role==='admin'&&!localStorage.getItem(UK('tp_state'))){try{const L=JSON.parse(leg);S=Object.assign(EMPTY(),L);
+    if(L.tasks&&L.tasks.length)OUT=[...L.tasks.map(t=>({action:'saveTask',data:t})),...(L.timelog||[]).map(l=>({action:'addTime',data:l})),{action:'saveMasters',data:{people:L.people||[],categories:L.categories||DEF_CATS}}];
+    saveAll()}catch(e){}['tp_state','tp_outbox','tp_timer'].forEach(k=>localStorage.removeItem(k))}
+  $('#usersSec').style.display=SESSION.user.Role==='admin'?'block':'none';$('#uList').innerHTML='';
+  document.body.classList.remove('locked');document.body.dataset.entered='1';applyBg();go('tasks');sync();scheduleAlarms();updateAwake();
+  if(welcome)showWelcome();
+}
+/* ================= SESSION RULES =================
+   Web: signed out 1 hour after sign-in.
+   Android: stays signed in; every open (or return after 1 min away) needs the fingerprint.
+   Manual sign-out → user ID + password again. */
+const BIO=()=>native()&&window.Capacitor&&(Capacitor.Plugins&&Capacitor.Plugins.NativeBiometric||Capacitor.registerPlugin&&Capacitor.registerPlugin('NativeBiometric'));
+async function bioAvailable(){try{const b=BIO();if(!b)return false;const r=await b.isAvailable({useFallback:true});return !!r.isAvailable}catch(e){return false}}
+let bioBusy=false;
+function showBioLock(msg){document.body.classList.add('locked');closeSheet();const u=SESSION.user;
+  $('#lcard').classList.add('bio');$('#lsub').textContent='Welcome back';$('#lsrvWrap').style.display='none';
+  $('#bioAv').textContent=initials(u.Name||u.Username);$('#bioAv').style.background=`hsl(${hue(u.Username)} 75% 72%)`;$('#bioName').textContent=u.Name;
+  $('#fpBtn').className='fp';$('#bioMsg').textContent=msg||'';setTimeout(bioUnlock,500)}
+async function bioUnlock(){if(bioBusy)return;bioBusy=true;$('#fpBtn').className='fp';$('#bioMsg').textContent='';
+  try{await BIO().verifyIdentity({reason:'Unlock TaskPulse',title:'Unlock TaskPulse',subtitle:'Signed in as '+SESSION.user.Name,description:'Touch the fingerprint sensor',useFallback:true,maxAttempts:5});
+    $('#fpBtn').className='fp ok';$('#bioBtn').classList.add('ok');$('#bioBtn').textContent='✓ Unlocked';await wait(750);
+    $('#login').classList.add('out');const first=!document.body.dataset.entered;
+    if(first)enterApp(true);else{document.body.classList.remove('locked');render();sync();showWelcome()}
+    await wait(700);$('#login').classList.remove('out');$('#bioBtn').classList.remove('ok');$('#bioBtn').textContent='Unlock with fingerprint';
+  }catch(e){$('#fpBtn').className='fp bad';$('#bioMsg').textContent='Not recognised. Tap the fingerprint to try again.'}
+  finally{bioBusy=false}}
+$('#fpBtn').onclick=bioUnlock;$('#bioBtn').onclick=bioUnlock;
+$('#bioPw').onclick=()=>{const keep=SESSION;showLogin();$('#luser').value=keep.user.Username;lpw.focus()};
+$('#bioTog').onchange=async()=>{if($('#bioTog').checked){if(!(await bioAvailable())){toast('Set up a fingerprint in Android settings first');$('#bioTog').checked=false;return}}SESSION.bio=$('#bioTog').checked;LS.set('tp_session',SESSION);toast(SESSION.bio?'Fingerprint unlock on':'Fingerprint off: password needed each time')};
+// web: hard 1-hour limit
+setInterval(()=>{if(SESSION&&!document.body.classList.contains('locked')&&SESSION.exp<Date.now())forceLogout(native()?'Session ended. Please sign in again.':'Signed out after 1 hour. Please sign in again.')},20000);
+// android: lock again when coming back after 1 minute away
+let hiddenAt=0;
+document.addEventListener('visibilitychange',()=>{if(document.hidden){hiddenAt=Date.now();return}
+  if(native()&&SESSION&&!REC&&!document.body.classList.contains('locked')&&hiddenAt&&Date.now()-hiddenAt>60000){if(SESSION.bio)showBioLock();else{forceLogout('Please sign in again.')}}});
+function boot(){applyBg();
+  if(SESSION&&SESSION.exp>Date.now()){
+    if(native()){if(SESSION.bio)showBioLock();else{clearSession();showLogin()}}   // Android: fingerprint every time, else password
+    else enterApp(false);                                                          // web: still inside the 1-hour window (page reload)
+  }else{if(SESSION){clearSession();showLogin('Your session ended. Please sign in again.')}else showLogin()}}
+boot();
 if('serviceWorker'in navigator&&location.protocol==='https:'&&!native())navigator.serviceWorker.register('sw.js').catch(()=>{});
 </script>
 </body>
