@@ -1,0 +1,36 @@
+# Builds the TaskPulse Android APK on GitHub's free servers.
+# Download it from: Actions tab > latest run > Artifacts > TaskPulse-APK
+name: Build APK
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 20 }
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 17 }
+      - name: Install Capacitor
+        run: npm install
+      - name: Create Android project
+        run: npx cap add android
+      - name: Add permissions (mic, alarms, notifications)
+        run: |
+          M=android/app/src/main/AndroidManifest.xml
+          PERMS='    <uses-permission android:name="android.permission.RECORD_AUDIO" />\n    <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />\n    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />\n    <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" />\n    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />\n    <uses-permission android:name="android.permission.WAKE_LOCK" />\n    <uses-permission android:name="android.permission.VIBRATE" />\n    <uses-permission android:name="android.permission.USE_BIOMETRIC" />'
+          sed -i "s#</manifest>#${PERMS}\n</manifest>#" "$M"
+          cat "$M"
+      - name: Sync web app into Android
+        run: npx cap sync android
+      - name: Build APK
+        run: cd android && chmod +x gradlew && ./gradlew assembleDebug --no-daemon
+      - name: Rename
+        run: cp android/app/build/outputs/apk/debug/app-debug.apk TaskPulse.apk
+      - uses: actions/upload-artifact@v4
+        with:
+          name: TaskPulse-APK
+          path: TaskPulse.apk
