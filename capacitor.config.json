@@ -1,0 +1,9 @@
+{
+  "appId": "com.ajmeroli.taskpulse",
+  "appName": "TaskPulse",
+  "webDir": "docs",
+  "android": { "allowMixedContent": false },
+  "plugins": {
+    "LocalNotifications": { "iconColor": "#7C9CFF" }
+  }
+}
