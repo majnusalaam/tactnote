@@ -1,5 +1,5 @@
 # TaskPulse — Setup Guide
-*Created by Ajmeroli for SSKL*
+*Created by Ajmeroli*
 
 One app for mobile (Android APK with real alarms) and laptop (web page). All data lives in **your personal Google Sheet**. Meeting recordings go to **your Google Drive**. Everything is free.
 
