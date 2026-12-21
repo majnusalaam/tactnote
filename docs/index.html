@@ -316,6 +316,25 @@ body.locked #login,#login.out{display:grid}
 #dim.on{display:grid}
 #dim b{display:block;font-size:34px;color:#7a2030;font-variant-numeric:tabular-nums;margin:8px 0;font-weight:600}
 #dim .rd{width:10px;height:10px;border-radius:50%;background:#7a2030;display:inline-block;animation:blink 1.4s infinite;margin-right:6px}
+
+/* ---------- transcripts ---------- */
+.mtg{padding:12px 0;border-top:1px solid rgba(255,255,255,.08)}
+.mtg:first-child{border-top:0}
+.mtg .hd{display:flex;gap:10px;align-items:flex-start}
+.mtg .sum{font-size:12.5px;color:var(--mute);margin-top:6px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.mtg .ln{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;align-items:center}
+.mtg .ln a,.mtg .ln button{font-size:12px;padding:5px 10px;border-radius:99px;border:1px solid var(--line);background:rgba(255,255,255,.07);color:var(--txt);text-decoration:none;cursor:pointer}
+.mtg .ln .go{background:linear-gradient(135deg,var(--acc),var(--acc2));color:#0b1020;border:0;font-weight:650}
+.tst{font-size:11.5px;padding:3px 9px;border-radius:99px;white-space:nowrap}
+.tst.run{background:rgba(124,156,255,.2);color:#c9d6ff}.tst.run::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;border:2px solid #c9d6ff;border-top-color:transparent;animation:spin .8s linear infinite;margin-right:5px;vertical-align:-1px}
+.tst.ok{background:rgba(74,222,128,.18);color:#9ff0b8}.tst.bad{background:rgba(255,107,129,.2);color:#ffb3bf}.tst.up{background:rgba(255,181,71,.18);color:#ffd79a}
+.trx h4{margin:16px 0 6px;font-size:13px;letter-spacing:.6px;text-transform:uppercase;color:var(--mute)}
+.trx .ai{display:flex;gap:8px;align-items:center;padding:7px 0;border-top:1px solid rgba(255,255,255,.07);font-size:13.5px}
+.trx .ai button{margin-left:auto;flex:none;font-size:12px;padding:6px 10px}
+.trx .tl{padding:7px 0;font-size:13.5px;line-height:1.5;border-top:1px solid rgba(255,255,255,.05)}
+.trx .tl b{font-weight:650;margin-right:6px}.trx .tl i{font-style:normal;color:var(--mute);font-size:11px;margin-right:6px;font-variant-numeric:tabular-nums}
+.trx a.btn{color:var(--txt)}
+.warnline{font-size:12px;padding:8px 11px;border-radius:12px;background:rgba(255,181,71,.12);border:1px solid rgba(255,181,71,.3);color:#ffe0a8;margin-top:10px}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -358,6 +377,8 @@ body.locked #login,#login.out{display:grid}
             <div class="pchips" id="recPeople"></div>
           </div>
           <label class="f" style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="recDone" checked> Mark task Completed when I stop</label>
+          <label class="f" style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="recTr" checked> Transcribe to English after I stop (Telugu · Tamil · Hindi · English)</label>
+          <div class="mini" id="recTrNote"></div>
         </div>
       </div>
       <div class="glass sec"><h3>Recordings <small id="recCount"></small></h3><div id="recList"></div></div>
@@ -403,6 +424,13 @@ body.locked #login,#login.out{display:grid}
         <div class="mini" id="pwMsg" style="margin-top:8px"></div>
         <label class="f">Server: Apps Script Web App URL (/exec)</label>
         <div class="row"><input class="in" id="sUrl" placeholder="https://script.google.com/macros/s/…/exec"><button class="btn gh" id="sUrlB">Save</button></div>
+      </div>
+      <div class="glass sec" id="trSec" style="display:none">
+        <h3>Meeting transcription <small id="trState"></small></h3>
+        <div class="mini">Recordings are transcribed and translated to English by Google Gemini. Paste a Gemini API key from aistudio.google.com (admin only; one key serves all users).</div>
+        <div class="row" style="margin-top:10px"><input type="password" class="in" id="trKey" placeholder="Gemini API key (AIza…)" autocomplete="off"><button class="btn pri" id="trSave">Save &amp; test</button></div>
+        <div class="mini" id="trMsg" style="margin-top:8px"></div>
+        <div class="warnline">⚠ On Google's <b>free</b> tier, Google may use the audio to improve its products and people may review it. For confidential company meetings, turn on billing for the key (costs a few rupees per meeting) so it isn't used.</div>
       </div>
       <div class="glass sec" id="usersSec" style="display:none">
         <h3>Users <small>admin only · each user sees only their own dashboard</small></h3>
@@ -545,7 +573,7 @@ async function sync(full){
   try{
     if(OUT.length){const ops=OUT.slice();await api('batch',{ops});OUT.splice(0,ops.length);saveAll()}
     if(full!==false){const b=await api('bootstrap');
-      if(!OUT.length){S.tasks=b.tasks;S.timelog=b.timelog;S.recordings=b.recordings;S.statuslog=b.statuslog;
+      if(!OUT.length){S.tasks=b.tasks;S.timelog=b.timelog;S.recordings=b.recordings;S.statuslog=b.statuslog;S.transcribeReady=!!b.transcribeReady;
         if(b.people.length)S.people=b.people; if(b.categories.length)S.categories=b.categories; saveAll(); render(); scheduleAlarms(); if($('#welcome').classList.contains('on'))wlStats()}}
     await retryRecs();
     setSync('ok','Synced '+hm(new Date()));
@@ -759,55 +787,128 @@ function renderMeet(){
   const open=S.tasks.filter(isOpen);
   if(!REC){$('#recTask').innerHTML='<option value="">➕ New meeting task</option>'+open.map(t=>`<option value="${t.TaskID}">${esc(t.Task)}</option>`).join('');
     $('#recNew').style.display=$('#recTask').value?'none':'block';recPeopleGet=peopleChips([],$('#recPeople'))}
-  IDB.open().then(()=>IDB.all()).then(all=>{const pend=all.filter(myRec);
-    const items=[...pend.map(p=>({...p,pending:true})),...S.recordings.slice().reverse()];
-    $('#recCount').textContent=items.length?items.length+' total':'';
-    $('#recList').innerHTML=items.map(r=>`<div class="recitem"><span>🎙️</span><div style="flex:1"><div>${esc(r.Task)}</div><div class="mini">${esc(r.Date)} ${esc(r.Start)}–${esc(r.End)} · ${fmtMin(r.Minutes)}</div>
-      ${localUrls[r.RecID]?`<audio controls src="${localUrls[r.RecID]}" style="width:100%;height:32px;margin-top:6px"></audio>`:''}</div>
-      ${r.pending?'<span class="mini" style="color:var(--warn)">Uploading…</span>':r.FileUrl?`<a href="${esc(r.FileUrl)}" target="_blank">Open ↗</a>`:''}</div>`).join('')||'<div class="mini">No recordings yet.</div>'}).catch(()=>{});
+  const ready=!!S.transcribeReady;$('#recTr').disabled=!ready||!!REC;$('#recTr').checked=ready&&CFG.transcribe!==false;
+  $('#recTrNote').textContent=ready?'':'Transcription is off: the admin needs to add the Gemini key in Settings.';
+  IDB.open().then(()=>IDB.all()).then(all=>{
+    const pend=all.filter(myRec),G={};
+    const add=(r,p)=>{const g=r.Group||r.RecID;(G[g]=G[g]||{g,parts:[]}).parts.push({...r,pending:p})};
+    S.recordings.forEach(r=>add(r,false));pend.forEach(r=>add(r,true));
+    const groups=Object.values(G).map(x=>{x.parts.sort((a,b)=>(+a.Part||1)-(+b.Part||1));return x}).sort((a,b)=>(b.parts[0].Date+b.parts[0].Start)<(a.parts[0].Date+a.parts[0].Start)?-1:1);
+    $('#recCount').textContent=groups.length?groups.length+(groups.length>1?' meetings':' meeting'):'';
+    let busy=false;
+    $('#recList').innerHTML=groups.map(x=>{const P=x.parts,p1=P[0],last=P[P.length-1],mins=P.reduce((s,r)=>s+(+r.Minutes||0),0);
+      const nParts=+p1.Parts||P.length,done=P.filter(r=>r.TStatus==='Done'||r.TJsonId).length,fail=P.find(r=>/^Failed/.test(r.TStatus||''));
+      let st='',btns='';
+      if(P.some(r=>r.pending)){st='<span class="tst up">⬆ Uploading…</span>'}
+      else if(p1.TDocUrl){st='<span class="tst ok">✓ Transcript</span>';btns=`<button class="go" data-tv="${esc(x.g)}">View transcript</button><a href="${esc(p1.TDocUrl)}" target="_blank">Google Doc ↗</a>`}
+      else if(fail){st=`<span class="tst bad" title="${esc(fail.TStatus)}">⚠ Failed</span>`;btns=`<button data-tr="${esc(x.g)}">↻ Retry</button><span class="mini">${esc(fail.TStatus.replace(/^Failed:\s*/,'').slice(0,90))}</span>`}
+      else if(P.some(r=>/Queued|Processing|Joining/.test(r.TStatus||''))){busy=true;st=`<span class="tst run">Transcribing ${p1.TStatus==='Joining'?'· joining':done+'/'+nParts}</span>`;btns=`<button data-tr="${esc(x.g)}" title="Use only if stuck for a long time">↻</button>`}
+      else if(S.transcribeReady){btns=`<button data-tr="${esc(x.g)}">✍ Transcribe</button>`}
+      const audio=P.length>1?'':P.map((r,i)=>localUrls[r.RecID]?`<audio controls src="${localUrls[r.RecID]}" style="width:100%;height:32px;margin-top:6px"></audio>`:'').join('');
+      const links=P.filter(r=>r.FileUrl).map((r,i)=>`<a href="${esc(r.FileUrl)}" target="_blank">🎧 ${P.length>1?'Part '+(i+1):'Audio'} ↗</a>`).join('');
+      return`<div class="mtg"><div class="hd"><span style="font-size:20px">🎙️</span><div style="flex:1;min-width:0"><div style="font-weight:600">${esc(p1.Task)}</div><div class="mini">${esc(fmtD(p1.Date))} · ${esc(p1.Start)}–${esc(last.End)} · ${fmtMin(mins)}</div></div>${st}</div>
+        ${p1.TSummary?`<div class="sum">${esc(p1.TSummary)}</div>`:''}${audio}<div class="ln">${btns}${links}</div></div>`}).join('')||'<div class="mini">No recordings yet.</div>';
+    $$('[data-tv]').forEach(b=>b.onclick=()=>openTranscript(b.dataset.tv));
+    $$('[data-tr]').forEach(b=>b.onclick=async()=>{b.disabled=true;try{await api('retryTranscript',{Group:b.dataset.tr});toast('Queued for transcription');await sync()}catch(e){toast(e.message)}b.disabled=false});
+    clearTimeout(renderMeet.poll);if(busy&&view==='meet')renderMeet.poll=setTimeout(()=>{if(view==='meet')sync()},30000);
+  }).catch(e=>console.warn(e));
 }
 $('#recTask').onchange=()=>$('#recNew').style.display=$('#recTask').value?'none':'block';
+$('#recTr').onchange=()=>{CFG.transcribe=$('#recTr').checked;saveAll()};
+
+/* Recording is saved in 8-minute parts: each part is a complete audio file, so long meetings
+   can be transcribed piece by piece (one Google request has a ~60-second limit). */
+const SEG_MS=window.__SEG_MS||8*60*1000;
+function newSegment(R){
+  const mr=new MediaRecorder(R.stream,R.mimeReq?{mimeType:R.mimeReq,audioBitsPerSecond:24000}:{});
+  const seg={mr,chunks:[],start:Date.now(),idx:++R.segCount};
+  mr.ondataavailable=e=>e.data.size&&seg.chunks.push(e.data);
+  mr.onstop=async()=>{seg.end=Date.now();await storeSegment(R,seg);R.stored++;if(R.stopping&&R.stored===R.segCount)finishRec(R)};
+  mr.start(5000);if(!R.mime)R.mime=mr.mimeType||R.mimeReq||'audio/webm';R.cur=seg;return seg}
+async function storeSegment(R,seg){
+  const blob=new Blob(seg.chunks,{type:R.mime}),ext=R.mime.includes('mp4')?'m4a':R.mime.includes('ogg')?'ogg':'webm',st=new Date(seg.start),en=new Date(seg.end);
+  const rec={RecID:uid('R'),Group:R.group,Part:seg.idx,Parts:0,Offset:Math.round((seg.start-R.startMs)/1000),TaskID:R.taskId,Task:R.task,Date:dstr(st),Start:hm(st),End:hm(en),
+    Minutes:Math.max(1,Math.round((seg.end-seg.start)/60000)),FileName:`${dstr(st)}_${hm(new Date(R.startMs)).replace(':','')}_${R.task.replace(/[^\w\- ]+/g,'').slice(0,36)}_part${seg.idx}.${ext}`,
+    mime:R.mime,blob,Owner:SESSION.user.Username,transcribe:R.transcribe};
+  localUrls[rec.RecID]=URL.createObjectURL(blob);
+  try{await IDB.put(rec)}catch(e){console.warn('idb',e)}
+}
 $('#recBtn').onclick=async()=>{
-  if(REC){REC.mr.stop();return}
+  if(REC){if(REC.stopping)return;REC.stopping=true;clearInterval(REC.rot);$('#recHint').textContent='Saving…';REC.cur.mr.stop();return}
   if(!$('#recTask').value&&!$('#recTitle').value.trim()){toast('Enter a meeting title or pick a task');$('#recTitle').focus();return}
   try{
     const stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true}});
-    const mime=['audio/webm;codecs=opus','audio/webm','audio/mp4','audio/ogg'].find(m=>window.MediaRecorder&&MediaRecorder.isTypeSupported(m))||'';
-    const mr=new MediaRecorder(stream,mime?{mimeType:mime,audioBitsPerSecond:24000}:{});
-    const chunks=[];mr.ondataavailable=e=>e.data.size&&chunks.push(e.data);
-    let wl=null;
+    const mimeReq=['audio/webm;codecs=opus','audio/webm','audio/mp4','audio/ogg'].find(m=>window.MediaRecorder&&MediaRecorder.isTypeSupported(m))||'';
+    let id=$('#recTask').value;
+    if(!id){const t={TaskID:uid('T'),Task:$('#recTitle').value.trim(),Category:S.categories.includes('Meeting')?'Meeting':(S.categories[0]||''),Priority:'Medium',Date:today(),ReminderTime:'',Deadline:today(),People:(recPeopleGet?recPeopleGet():[]).join('|'),Status:'In Progress',Notes:'Meeting recording',CreatedOn:nowStamp()};
+      S.statuslog.push({Timestamp:nowStamp(),TaskID:t.TaskID,Task:t.Task,FromStatus:'(new)',ToStatus:t.Status});upsertTask(t);id=t.TaskID;$('#recTitle').value=''}
+    const t=taskById(id);
     const ac=new (window.AudioContext||window.webkitAudioContext)(),an=ac.createAnalyser();an.fftSize=256;ac.createMediaStreamSource(stream).connect(an);
-    REC={mr,stream,chunks,start:new Date(),ac,an,wl,mime:mr.mimeType||mime||'audio/webm'};
-    mr.onstop=finishRec;mr.start(5000);updateAwake();
+    REC={stream,ac,an,mimeReq,mime:'',start:new Date(),startMs:Date.now(),group:uid('G'),taskId:id,task:t.Task,transcribe:!!(S.transcribeReady&&$('#recTr').checked),segCount:0,stored:0,stopping:false};
+    newSegment(REC);
+    REC.rot=setInterval(()=>{if(!REC||REC.stopping)return;const old=REC.cur;newSegment(REC);old.mr.stop()},SEG_MS);  // start new part first, then close the old one → no gap
+    updateAwake();renderMeet();$('#recTask').value=id;
     $('#recBtn').classList.add('live');$('#recBtn').innerHTML='<svg viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="6" width="12" height="12" rx="2"/></svg>';
-    $('#recHint').textContent='Recording… tap to stop · don\'t press the power button';$('#dimBtn').style.display='inline-block';$('#recTask').disabled=true;drawWave();
-  }catch(e){toast('Microphone blocked: allow mic permission');console.warn(e)}
+    $('#recHint').textContent='Recording… tap to stop · don\'t press the power button';$('#dimBtn').style.display='inline-block';$('#recTask').disabled=true;$('#recNew').style.display='none';drawWave();
+  }catch(e){REC=null;toast('Microphone blocked: allow mic permission');console.warn(e)}
 };
 function drawWave(){if(!REC)return;const c=$('#wave'),x=c.getContext('2d');c.width=c.clientWidth*2;c.height=140;const d=new Uint8Array(REC.an.frequencyBinCount);REC.an.getByteFrequencyData(d);
   x.clearRect(0,0,c.width,c.height);const n=64,w=c.width/n;for(let i=0;i<n;i++){const v=d[i*2]/255,h=Math.max(4,v*c.height*.9);const g=x.createLinearGradient(0,0,0,c.height);g.addColorStop(0,'#ff8fa0');g.addColorStop(1,'#7c9cff');x.fillStyle=g;x.beginPath();x.roundRect?x.roundRect(i*w+2,(c.height-h)/2,w-4,h,4):x.rect(i*w+2,(c.height-h)/2,w-4,h);x.fill()}
   const s=Math.floor((Date.now()-REC.start)/1000);$('#recTime').textContent=$('#dimT').textContent=(s>=3600?Math.floor(s/3600)+':':'')+pad(Math.floor(s/60)%60)+':'+pad(s%60);requestAnimationFrame(drawWave)}
-async function finishRec(){
-  const R=REC;REC=null;updateAwake();R.stream.getTracks().forEach(t=>t.stop());try{R.ac.close();R.wl&&R.wl.release()}catch(e){}
+async function finishRec(R){
+  if(REC===R)REC=null;updateAwake();R.stream.getTracks().forEach(t=>t.stop());try{R.ac.close()}catch(e){}
   $('#recBtn').classList.remove('live');$('#recBtn').innerHTML='<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 15a3 3 0 0 0 3-3V6a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3Zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.92V21h2v-2.08A7 7 0 0 0 19 12h-2Z"/></svg>';
   $('#recHint').textContent='Tap to start · the screen stays awake while recording';$('#dimBtn').style.display='none';$('#dim').classList.remove('on');$('#recTask').disabled=false;$('#recTime').textContent='00:00';
+  // stamp the total number of parts on every part of this meeting
+  const all=await IDB.all().catch(()=>[]);for(const r of all.filter(r=>r.Group===R.group)){r.Parts=R.segCount;await IDB.put(r)}
   const end=new Date(),mins=Math.max(1,Math.round((end-R.start)/60000));
-  let id=$('#recTask').value;
-  if(!id){const t={TaskID:uid('T'),Task:$('#recTitle').value.trim(),Category:S.categories.includes('Meeting')?'Meeting':(S.categories[0]||''),Priority:'Medium',Date:today(),ReminderTime:'',Deadline:today(),People:(recPeopleGet?recPeopleGet():[]).join('|'),Status:'In Progress',Notes:'Meeting recording',CreatedOn:nowStamp()};
-    S.statuslog.push({Timestamp:nowStamp(),TaskID:t.TaskID,Task:t.Task,FromStatus:'(new)',ToStatus:t.Status});upsertTask(t);id=t.TaskID;$('#recTitle').value=''}
-  logTime(id,mins,'meeting','Recorded meeting',hm(R.start),hm(end));
-  if($('#recDone').checked)setStatus(id,'Completed');
-  const blob=new Blob(R.chunks,{type:R.mime});const t=taskById(id);
-  const ext=R.mime.includes('mp4')?'m4a':R.mime.includes('ogg')?'ogg':'webm';
-  const rec={RecID:uid('R'),TaskID:id,Task:t.Task,Date:today(),Start:hm(R.start),End:hm(end),Minutes:mins,FileName:`${today()}_${hm(R.start).replace(':','')}_${t.Task.replace(/[^\w\- ]+/g,'').slice(0,40)}.${ext}`,mime:R.mime,blob,Owner:SESSION.user.Username};
-  localUrls[rec.RecID]=URL.createObjectURL(blob);
-  await IDB.put(rec);toast('🎙️ Saved '+fmtMin(mins)+' · uploading');renderMeet();retryRecs();
+  if(SESSION){logTime(R.taskId,mins,'meeting','Recorded meeting',hm(R.start),hm(end));if($('#recDone').checked)setStatus(R.taskId,'Completed')}
+  toast('🎙️ Saved '+fmtMin(mins)+(R.transcribe?' · uploading, then transcribing':' · uploading'),3500);renderMeet();retryRecs();
 }
 const myRec=r=>!r.Owner||(SESSION&&r.Owner===SESSION.user.Username);
-async function retryRecs(){if(!cloud())return;const pend=(await IDB.all().catch(()=>[])).filter(myRec);
-  for(const r of pend){try{const b64=await new Promise(res=>{const fr=new FileReader();fr.onload=()=>res(fr.result.split(',')[1]);fr.readAsDataURL(r.blob)});
-    const {blob,Owner,...meta}=r;const out=await api('uploadRec',{...meta,base64:b64});
-    S.recordings.push({...meta,FileUrl:out.FileUrl});delete S.recordings[S.recordings.length-1].mime;saveAll();await IDB.del(r.RecID);toast('Recording uploaded to Drive')}catch(e){console.warn('rec upload',e)}}
+let uploading=false;
+async function retryRecs(){if(!cloud()||uploading)return;uploading=true;
+  try{
+    let pend=(await IDB.all().catch(()=>[])).filter(myRec);
+    // parts left behind by a crash/close during recording: give them a total so they can upload
+    for(const r of pend)if(!+r.Parts&&!(REC&&REC.group===r.Group)){r.Parts=pend.filter(x=>x.Group===r.Group).length;await IDB.put(r)}
+    pend=pend.filter(r=>+r.Parts>0).sort((a,b)=>(a.Group+String(a.Part).padStart(3,'0'))<(b.Group+String(b.Part).padStart(3,'0'))?-1:1);
+    for(const r of pend){try{const b64=await new Promise(res=>{const fr=new FileReader();fr.onload=()=>res(fr.result.split(',')[1]);fr.readAsDataURL(r.blob)});
+      const {blob,Owner,...meta}=r;const out=await api('uploadRec',{...meta,base64:b64});
+      const row={...meta,FileUrl:out.FileUrl,TStatus:out.TStatus||''};delete row.mime;delete row.transcribe;S.recordings.push(row);saveAll();await IDB.del(r.RecID)}catch(e){console.warn('rec upload',e);break}}
+  }finally{uploading=false}
   if(view==='meet')renderMeet()}
+
+/* ================= TRANSCRIPT VIEWER ================= */
+async function openTranscript(group){
+  openSheet('<h2>Transcript</h2><div class="mini">Loading…</div>');
+  let T;try{T=await api('getTranscript',{Group:group})}catch(e){openSheet(`<h2>Transcript</h2><div class="mini">✕ ${esc(e.message)}</div>`);return}
+  const p1=S.recordings.find(r=>(r.Group||r.RecID)===group)||{};
+  const ai=T.action_items||[];
+  openSheet(`<div class="trx"><h2 style="margin-bottom:4px">${esc(T.task)}</h2>
+    <div class="mini">${esc(fmtD(T.date))} · ${esc(T.start)}–${esc(T.end)} · ${fmtMin(T.minutes)}${T.languages&&T.languages.length?' · Spoken: '+esc(T.languages.join(', ')):''}</div>
+    <div class="warnline">AI translation to English. Check names, numbers and amounts before sharing.</div>
+    <h4>Summary</h4><div style="font-size:14px;line-height:1.55">${esc(T.summary||'—')}</div>
+    ${(T.decisions||[]).length?`<h4>Decisions</h4>${T.decisions.map(d=>`<div class="ai">✔ ${esc(d)}</div>`).join('')}`:''}
+    <h4>Action items ${ai.length>1?`<button class="btn gh" id="aiAll" style="float:right;font-size:11px;padding:5px 10px;text-transform:none;letter-spacing:0">＋ Add all as tasks</button>`:''}</h4>
+    ${ai.length?ai.map((a,i)=>`<div class="ai"><span>☐ ${esc(a.task)}${a.owner?` <span class="mini">· ${esc(a.owner)}</span>`:''}${a.due?` <span class="mini">· by ${esc(a.due)}</span>`:''}</span><button class="btn gh" data-ai="${i}">＋ Task</button></div>`).join(''):'<div class="mini">None found.</div>'}
+    <h4>Transcript <span style="float:right;text-transform:none;letter-spacing:0"><button class="btn gh" id="trCopy" style="font-size:11px;padding:5px 10px">Copy</button>${p1.TDocUrl?` <a class="btn gh" href="${esc(p1.TDocUrl)}" target="_blank" style="font-size:11px;padding:5px 10px;text-decoration:none">Doc ↗</a>`:''}</span></h4>
+    ${(T.transcript||[]).map(l=>`<div class="tl"><i>${esc(l.time)}</i>${l.speaker?`<b style="color:hsl(${hue(l.speaker)} 80% 75%)">${esc(l.speaker)}</b>`:''}${esc(l.text)}</div>`).join('')||'<div class="mini">No speech found.</div>'}
+    <div class="acts"><button class="btn gh" id="trClose">Close</button></div></div>`);
+  const addTask=(a,btn)=>{const okDate=/^\d{4}-\d{2}-\d{2}$/.test(a.due||''),inP=S.people.includes(a.owner);
+    const t={TaskID:uid('T'),Task:a.task,Category:S.categories.includes('Meeting')?'Meeting':(S.categories[0]||''),Priority:'Medium',Date:today(),ReminderTime:'10:00',Deadline:okDate?a.due:'',People:inP?a.owner:'',Status:'Open',
+      Notes:`From meeting "${T.task}" (${T.date})`+(a.owner&&!inP?` · Owner: ${a.owner}`:'')+(a.due&&!okDate?` · Due: ${a.due}`:''),CreatedOn:nowStamp()};
+    S.statuslog.push({Timestamp:nowStamp(),TaskID:t.TaskID,Task:t.Task,FromStatus:'(new)',ToStatus:'Open'});upsertTask(t);if(btn){btn.textContent='✓ Added';btn.disabled=true}};
+  $$('#sheet [data-ai]').forEach(b=>b.onclick=()=>{addTask(ai[+b.dataset.ai],b);toast('Task added')});
+  if($('#aiAll'))$('#aiAll').onclick=()=>{$$('#sheet [data-ai]').forEach(b=>{if(!b.disabled)addTask(ai[+b.dataset.ai],b)});$('#aiAll').disabled=true;toast(ai.length+' tasks added')};
+  $('#trCopy').onclick=()=>{const txt=`${T.task} · ${T.date} ${T.start}-${T.end}\n\nSUMMARY\n${T.summary||''}\n\nDECISIONS\n${(T.decisions||[]).map(d=>'- '+d).join('\n')}\n\nACTION ITEMS\n${ai.map(a=>'- '+a.task+(a.owner?' ('+a.owner+')':'')+(a.due?' by '+a.due:'')).join('\n')}\n\nTRANSCRIPT\n${(T.transcript||[]).map(l=>`[${l.time}] ${l.speaker?l.speaker+': ':''}${l.text}`).join('\n')}`;
+    navigator.clipboard.writeText(txt).then(()=>toast('Copied')).catch(()=>toast('Copy not allowed here'))};
+  $('#trClose').onclick=closeSheet;
+}
+$('#trSave').onclick=async()=>{const k=$('#trKey').value.trim();if(!k){$('#trMsg').textContent='✕ Paste the key first';return}
+  $('#trMsg').textContent='Testing key…';
+  try{const r=await api('setGeminiKey',{key:k});$('#trMsg').textContent=(r.ok?'✓ ':'✕ ')+r.msg;$('#trKey').value='';await sync();$('#trState').textContent=S.transcribeReady?'✓ ready':'not set up'}
+  catch(e){$('#trMsg').textContent='✕ '+e.message}};
 
 /* ================= SETTINGS ================= */
 const GRADS={g1:['#5b6cff','#18c8b0','#c23cff'],g2:['#ff5f6d','#ffc371','#c23cff'],g3:['#00c6ff','#0072ff','#7cffcb'],g4:['#f7797d','#c6ffdd','#fbd786'],g5:['#3a1c71','#d76d77','#ffaf7b']};
@@ -975,7 +1076,7 @@ function renderAccount(){if(!SESSION)return;const u=SESSION.user;
   $('#accName').textContent=u.Name;$('#accUser').textContent='@'+u.Username+(native()?' · Android':' · web session ends '+hm(new Date(SESSION.exp)));
   $('#bioRow').style.display=native()?'flex':'none';$('#bioTog').checked=!!SESSION.bio;$('#accRole').textContent=u.Role==='admin'?'Admin':'User';
   $('#accAv').textContent=initials(u.Name||u.Username);$('#accAv').style.background=`hsl(${hue(u.Username)} 75% 72%)`;
-  $('#usersSec').style.display=u.Role==='admin'?'block':'none';if(u.Role==='admin')loadUsers()}
+  $('#usersSec').style.display=$('#trSec').style.display=u.Role==='admin'?'block':'none';$('#trState').textContent=S.transcribeReady?'✓ ready':'not set up';if(u.Role==='admin')loadUsers()}
 async function loadUsers(){
   try{const us=await api('listUsers');
     $('#uList').innerHTML=us.map(u=>{const self=u.Username===SESSION.user.Username,off=u.Active==='N';
@@ -1064,7 +1165,7 @@ function showLogin(msg){document.body.classList.add('locked');closeSheet();reset
   $('#luser').value=LS.get('tp_lastUser','')||'';$('#lurl').value=CFG.apiUrl||'';$('#lsrvBox').classList.toggle('on',!CFG.apiUrl);
   if(msg)lgMsg(msg);setTimeout(()=>($('#luser').value?lpw:$('#luser')).focus(),400)}
 async function cancelAlarms(){try{const ln=native()&&LN();if(ln){const p=await ln.getPending();if(p.notifications.length)await ln.cancel({notifications:p.notifications.map(n=>({id:n.id}))})}}catch(e){}}
-function clearSession(){delete document.body.dataset.entered;setTimeout(updateAwake,0);if(REC)try{REC.mr.stop()}catch(e){}cancelAlarms();SESSION=null;localStorage.removeItem('tp_session');S=EMPTY();OUT=[];TIMER=null;setSync('','Signed out')}
+function clearSession(){delete document.body.dataset.entered;setTimeout(updateAwake,0);if(REC)try{REC.stopping=true;clearInterval(REC.rot);REC.cur.mr.stop()}catch(e){}cancelAlarms();SESSION=null;localStorage.removeItem('tp_session');S=EMPTY();OUT=[];TIMER=null;setSync('','Signed out')}
 function logout(){const tok=SESSION&&SESSION.token;saveAll();if(tok&&CFG.apiUrl)rawCall(CFG.apiUrl,{session:tok,action:'logout'}).catch(()=>{});clearSession();showLogin('Signed out')}
 function forceLogout(msg){saveAll();clearSession();showLogin(msg)}
 function enterApp(welcome){
@@ -1074,7 +1175,7 @@ function enterApp(welcome){
   if(leg&&SESSION.user.Role==='admin'&&!localStorage.getItem(UK('tp_state'))){try{const L=JSON.parse(leg);S=Object.assign(EMPTY(),L);
     if(L.tasks&&L.tasks.length)OUT=[...L.tasks.map(t=>({action:'saveTask',data:t})),...(L.timelog||[]).map(l=>({action:'addTime',data:l})),{action:'saveMasters',data:{people:L.people||[],categories:L.categories||DEF_CATS}}];
     saveAll()}catch(e){}['tp_state','tp_outbox','tp_timer'].forEach(k=>localStorage.removeItem(k))}
-  $('#usersSec').style.display=SESSION.user.Role==='admin'?'block':'none';$('#uList').innerHTML='';
+  $('#usersSec').style.display=$('#trSec').style.display=SESSION.user.Role==='admin'?'block':'none';$('#uList').innerHTML='';
   document.body.classList.remove('locked');document.body.dataset.entered='1';applyBg();go('tasks');sync();scheduleAlarms();updateAwake();
   if(welcome)showWelcome();
 }

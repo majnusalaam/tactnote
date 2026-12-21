@@ -15,7 +15,7 @@ var SHEETS = {
   Tasks:      ['TaskID','Task','Category','Priority','Date','ReminderTime','Deadline','People','Status','CompletedOn','TotalMinutes','Notes','CreatedOn','UpdatedOn','Owner'],
   StatusLog:  ['Timestamp','TaskID','Task','FromStatus','ToStatus','Owner'],
   TimeLog:    ['LogID','TaskID','Task','Category','Date','Start','End','Minutes','Source','Note','Owner'],
-  Recordings: ['RecID','TaskID','Task','Date','Start','End','Minutes','FileName','FileUrl','Owner'],
+  Recordings: ['RecID','TaskID','Task','Date','Start','End','Minutes','FileName','FileUrl','Owner','Group','Part','Parts','Offset','TStatus','TJsonId','TDocUrl','TSummary','TFinalId'],
   People:     ['Name','Active','Owner'],
   Categories: ['Name','Active','Owner'],
   Users:      ['Username','Name','Role','Active','Email','Salt','PassHash','CreatedOn','LastLogin']
@@ -25,6 +25,15 @@ var DEFAULT_ADMIN = { user: 'ajmer', pass: '123456', name: 'Ajmer' };
 var WEB_SESSION_HOURS = 1;      // web app: sign in again after 1 hour
 var APP_SESSION_DAYS = 180;     // Android app: stays signed in (fingerprint unlock), password again after 180 days or manual sign-out
 var MAX_FAILS = 5, LOCK_MIN = 15;
+
+/* ---------- Meeting transcription (Google Gemini) ----------
+   Admin pastes the Gemini API key in the app (Settings → Meeting transcription).
+   First model that works is used; edit this list if Google renames models. */
+var GEMINI_MODELS = ['gemini-3-flash-preview', 'gemini-2.5-flash'];
+var VOCAB = 'SSKL, Kalamandir (KM), Kancheepuram Varamahalakshmi (VML), KLM Fashion Mall (KLM), Brand Mandir (MND), Valli Silks, ' +
+  'PATTU (silk sarees), VF (variety fashion), HL (handloom), LF (low fancy), MENS, KIDS, RDM (ladies apparel), INW (innerwear), ' +
+  'LTL stores, new stores, GOLY, ABP target, ABV, ABS, conversion %, footfall, walk-ins, MBQ, GIT, KKU, FS1, FS2, OS1, OS2, OS3, ' +
+  'markdown, liquidation, indent, PO, buyer, vendor, AM (area manager), supervisor, incharge, lakh, crore, Tamil Nadu, Karnataka, Telangana, Andhra Pradesh';
 var TZ = Session.getScriptTimeZone() || 'Asia/Kolkata';
 
 /* ================= one-time setup / upgrade ================= */
@@ -55,6 +64,8 @@ function setup() {
 
   var p = PropertiesService.getScriptProperties();
   if (!p.getProperty('FOLDER_ID')) p.setProperty('FOLDER_ID', DriveApp.createFolder('TaskPulse Recordings').getId());
+  p.deleteProperty('SCHEMA'); ensureSchema();
+  ScriptApp.getProjectTriggers(); UrlFetchApp; DocumentApp;   // asks for trigger / internet / Docs permission once
   Logger.log('Setup done. Admin login → user: ' + DEFAULT_ADMIN.user + '  password: ' + DEFAULT_ADMIN.pass + '  (change it in the app)');
 }
 
@@ -91,6 +102,7 @@ function doGet() { return json({ ok: true, app: 'TaskPulse', time: new Date().to
 
 function doPost(e) {
   try {
+    ensureSchema();
     var req = JSON.parse(e.postData.contents), d = req.data || {};
     if (req.action === 'ping') return json({ ok: true, result: 'pong' });
     if (req.action === 'login') return json(login(d));
@@ -107,6 +119,9 @@ function doPost(e) {
         case 'changePassword': out = changePassword(me, d); break;
         case 'listUsers':      admin(me); out = listUsers(); break;
         case 'saveUser':       admin(me); out = saveUser(me, d); break;
+        case 'setGeminiKey':   admin(me); PropertiesService.getScriptProperties().setProperty('GEMINI_KEY', String(d.key || '').trim()); out = testGemini(); break;
+        case 'getTranscript':  out = getTranscript(me, d.Group); break;
+        case 'retryTranscript':out = retryTranscript(me, d.Group); break;
         default: out = runOp(me, req);
       }
       return json({ ok: true, result: out });
@@ -226,7 +241,8 @@ function bootstrap(me) {
     statuslog: mine('StatusLog', me).slice(-2000),
     people: mine('People', me).filter(function (r) { return r.Active !== 'N'; }).map(function (r) { return r.Name; }),
     categories: mine('Categories', me).filter(function (r) { return r.Active !== 'N'; }).map(function (r) { return r.Name; }),
-    me: { Username: me.user, Name: me.name, Role: me.role }
+    me: { Username: me.user, Name: me.name, Role: me.role },
+    transcribeReady: !!geminiKey()
   };
 }
 function saveTask(me, t) {
@@ -279,8 +295,221 @@ function uploadRec(me, r) {
   var folder = DriveApp.getFolderById(PropertiesService.getScriptProperties().getProperty('FOLDER_ID'));
   var file = folder.createFile(Utilities.newBlob(Utilities.base64Decode(r.base64), r.mime || 'audio/webm', me.user + '_' + r.FileName));
   r.FileUrl = file.getUrl(); r.Owner = me.user;
+  r.Group = r.Group || r.RecID; r.Part = r.Part || 1; r.Parts = r.Parts || 1;
+  r.TStatus = (r.transcribe && geminiKey()) ? 'Queued' : '';
+  delete r.TJsonId; delete r.TDocUrl; delete r.TSummary; delete r.TFinalId;
   sh.appendRow(SHEETS.Recordings.map(function (k) { return r[k] == null ? '' : String(r[k]); }));
-  return { RecID: r.RecID, FileUrl: r.FileUrl };
+  if (r.TStatus === 'Queued') scheduleTranscripts(5);
+  return { RecID: r.RecID, FileUrl: r.FileUrl, TStatus: r.TStatus };
+}
+
+
+/* ================= transcription pipeline =================
+   Each meeting is recorded in ~8-minute parts (one Drive file each), because one Apps Script
+   web request stops after ~60 seconds. A background trigger transcribes part by part, then joins
+   the parts, writes the summary / decisions / action items, and saves a Google Doc. */
+function geminiKey() { return PropertiesService.getScriptProperties().getProperty('GEMINI_KEY') || ''; }
+
+function ensureSchema() {
+  var p = PropertiesService.getScriptProperties();
+  if (p.getProperty('SCHEMA') === '3') return;
+  var ss = SpreadsheetApp.getActiveSpreadsheet();
+  Object.keys(SHEETS).forEach(function (name) {
+    var sh = ss.getSheetByName(name); if (!sh) return;
+    var h = SHEETS[name];
+    if (sh.getMaxColumns() < h.length) sh.insertColumnsAfter(sh.getMaxColumns(), h.length - sh.getMaxColumns());
+    sh.getRange(1, 1, 1, h.length).setValues([h]).setFontWeight('bold').setBackground('#1f2937').setFontColor('#ffffff');
+    sh.getRange(2, 1, sh.getMaxRows() - 1, h.length).setNumberFormat('@');
+  });
+  if (!p.getProperty('TFOLDER_ID')) p.setProperty('TFOLDER_ID', DriveApp.createFolder('TaskPulse Transcripts').getId());
+  p.setProperty('SCHEMA', '3');
+}
+
+function scheduleTranscripts(sec) {
+  var has = ScriptApp.getProjectTriggers().some(function (t) { return t.getHandlerFunction() === 'processTranscripts'; });
+  if (!has) ScriptApp.newTrigger('processTranscripts').timeBased().after((sec || 5) * 1000).create();
+}
+
+/** Background worker (time trigger). Runs ~4 minutes, then reschedules itself if work is left. */
+function processTranscripts() {
+  ScriptApp.getProjectTriggers().forEach(function (t) { if (t.getHandlerFunction() === 'processTranscripts') ScriptApp.deleteTrigger(t); });
+  var t0 = Date.now();
+  while (Date.now() - t0 < 3.5 * 60 * 1000) {
+    var job = claim();
+    if (!job) break;
+    try {
+      if (job.kind === 'part') { var res = transcribePart(job.rec); var f = jsonFile(job.rec.Group + '_part' + job.rec.Part, res); setRec(job.rec.RecID, { TStatus: 'Done', TJsonId: f.getId() }); }
+      else finalizeGroup(job.group);
+    } catch (e) {
+      var msg = String(e && e.message || e).slice(0, 180);
+      if (job.kind === 'part') setRec(job.rec.RecID, { TStatus: 'Failed: ' + msg });
+      else setRec(job.group[0].RecID, { TStatus: 'Failed: ' + msg });
+    }
+  }
+  if (claim(true)) scheduleTranscripts(60);   // more left → continue in a minute (also respects free-tier rate limits)
+}
+
+/** Next unit of work: a queued part, or a meeting whose parts are all done but not yet joined. peek=true only checks. */
+function claim(peek) {
+  var lock = LockService.getScriptLock(); lock.waitLock(20000);
+  try {
+    var all = readObjects('Recordings');
+    var part = all.filter(function (r) { return r.TStatus === 'Queued'; })
+      .sort(function (a, b) { return (a.Group + pad3(a.Part)) < (b.Group + pad3(b.Part)) ? -1 : 1; })[0];
+    if (part) { if (!peek) setRec(part.RecID, { TStatus: 'Processing' }); return { kind: 'part', rec: part }; }
+    var groups = {};
+    all.forEach(function (r) { if (r.Group && r.TStatus) (groups[r.Group] = groups[r.Group] || []).push(r); });
+    for (var g in groups) {
+      var rows = groups[g].sort(function (a, b) { return Number(a.Part) - Number(b.Part); });
+      var parts = Number(rows[0].Parts) || rows.length;
+      if (rows.length >= parts && rows.every(function (r) { return r.TStatus === 'Done'; }) && !rows[0].TFinalId) {
+        if (!peek) setRec(rows[0].RecID, { TStatus: 'Joining' });
+        return { kind: 'final', group: rows };
+      }
+    }
+    return null;
+  } finally { lock.releaseLock(); }
+}
+function pad3(n) { return ('00' + n).slice(-3); }
+
+function transcribePart(rec) {
+  var key = geminiKey(); if (!key) throw new Error('No Gemini API key');
+  var id = (rec.FileUrl.match(/[-\w]{25,}/) || [])[0];
+  var blob = DriveApp.getFileById(id).getBlob();
+  var mime = String(blob.getContentType() || 'audio/webm').split(';')[0];
+  if (mime.indexOf('audio') !== 0) mime = /\.m4a$/i.test(rec.FileName) ? 'audio/mp4' : /\.ogg$/i.test(rec.FileName) ? 'audio/ogg' : 'audio/webm';
+  var gf = geminiUpload(key, blob.getBytes(), mime, rec.RecID);
+  try {
+    var people = readObjects('People').filter(function (p) { return p.Owner === rec.Owner; }).map(function (p) { return p.Name; }).join(', ');
+    var prompt =
+      'This audio is part ' + rec.Part + ' of ' + rec.Parts + ' of a business meeting at a South Indian fashion retail company (topic: "' + rec.Task + '").\n' +
+      'Speakers may use Telugu, Tamil, Hindi or English, often mixing languages in one sentence.\n' +
+      'Transcribe ALL speech in this audio and translate it into clear, natural English.\n' +
+      'Rules: keep numbers, ₹ amounts, lakh/crore, percentages, dates, store names, product terms and people\'s names exactly as said. ' +
+      'Label speakers "Speaker 1", "Speaker 2"… and use a person\'s name instead when they are addressed by name. ' +
+      'Do not add, guess or summarise; write [inaudible] for unclear parts. If there is no speech, return an empty transcript.\n' +
+      'Company terms: ' + VOCAB + '.\n' + (people ? 'People who may be present: ' + people + '.\n' : '') +
+      'Return JSON only: {"languages":["Telugu","English"],"transcript":[{"speaker":"Speaker 1","time":"mm:ss","text":"…"}]} where time is from the start of this part.';
+    var out = geminiJSON(key, [{ fileData: { mimeType: gf.mimeType || mime, fileUri: gf.uri } }, { text: prompt }]);
+    if (!out.transcript) out = { languages: [], transcript: [{ speaker: '', time: '00:00', text: String(out.raw || '') }] };
+    out.offset = Number(rec.Offset) || 0;
+    return out;
+  } finally { try { UrlFetchApp.fetch('https://generativelanguage.googleapis.com/v1beta/' + gf.name + '?key=' + key, { method: 'delete', muteHttpExceptions: true }); } catch (e) {} }
+}
+
+function finalizeGroup(rows) {
+  var key = geminiKey(), lines = [], langs = {};
+  rows.forEach(function (r) {
+    var j = JSON.parse(DriveApp.getFileById(r.TJsonId).getBlob().getDataAsString());
+    (j.languages || []).forEach(function (l) { langs[l] = 1; });
+    (j.transcript || []).forEach(function (t) { lines.push({ speaker: t.speaker || '', time: shiftTime(t.time, j.offset || 0), text: t.text || '' }); });
+  });
+  var text = lines.map(function (l) { return '[' + l.time + '] ' + l.speaker + ': ' + l.text; }).join('\n');
+  var meta = { summary: '', decisions: [], action_items: [] };
+  if (text.trim()) {
+    meta = geminiJSON(key, [{ text:
+      'Below is the English transcript of a business meeting at a South Indian fashion retail company (topic: "' + rows[0].Task + '"). ' +
+      'Write: a 3–6 sentence summary; the decisions made; and the action items (who does what, by when, if said). Use only what is in the transcript.\n' +
+      'Return JSON only: {"summary":"…","decisions":["…"],"action_items":[{"task":"…","owner":"…","due":"…"}]}\n\nTRANSCRIPT:\n' + text.slice(0, 400000) }]);
+  }
+  var full = { task: rows[0].Task, date: rows[0].Date, start: rows[0].Start, end: rows[rows.length - 1].End,
+    minutes: rows.reduce(function (s, r) { return s + (Number(r.Minutes) || 0); }, 0), languages: Object.keys(langs),
+    summary: meta.summary || '', decisions: meta.decisions || [], action_items: meta.action_items || [], transcript: lines };
+  var jf = jsonFile(rows[0].Group + '_final', full);
+  var doc = DocumentApp.create('Meeting transcript – ' + rows[0].Task + ' – ' + rows[0].Date);
+  var b = doc.getBody();
+  b.appendParagraph(rows[0].Task).setHeading(DocumentApp.ParagraphHeading.TITLE);
+  b.appendParagraph(rows[0].Date + '  ' + full.start + '–' + full.end + '  ·  ' + full.minutes + ' min  ·  Spoken: ' + (full.languages.join(', ') || '-') + '  ·  Translated to English by AI. Check names and numbers.');
+  b.appendParagraph('Summary').setHeading(DocumentApp.ParagraphHeading.HEADING2); b.appendParagraph(full.summary || '-');
+  b.appendParagraph('Decisions').setHeading(DocumentApp.ParagraphHeading.HEADING2);
+  (full.decisions.length ? full.decisions : ['-']).forEach(function (x) { b.appendListItem(String(x)); });
+  b.appendParagraph('Action items').setHeading(DocumentApp.ParagraphHeading.HEADING2);
+  (full.action_items.length ? full.action_items : [{ task: '-' }]).forEach(function (a) { b.appendListItem(a.task + (a.owner ? ' — ' + a.owner : '') + (a.due ? ' (by ' + a.due + ')' : '')); });
+  b.appendParagraph('Transcript').setHeading(DocumentApp.ParagraphHeading.HEADING2);
+  lines.forEach(function (l) { var p = b.appendParagraph('[' + l.time + '] ' + (l.speaker ? l.speaker + ': ' : '') + l.text); if (l.speaker) p.editAsText().setBold(0, l.time.length + 2 + l.speaker.length, true); });
+  b.appendParagraph('Created by Ajmeroli for SSKL').editAsText().setFontSize(7).setForegroundColor('#bbbbbb');
+  doc.saveAndClose();
+  var folder = DriveApp.getFolderById(PropertiesService.getScriptProperties().getProperty('TFOLDER_ID'));
+  DriveApp.getFileById(doc.getId()).moveTo(folder);
+  setRec(rows[0].RecID, { TStatus: 'Done', TFinalId: jf.getId(), TDocUrl: doc.getUrl(), TSummary: String(full.summary || '').slice(0, 1500) });
+}
+
+function getTranscript(me, group) {
+  var r = readObjects('Recordings').filter(function (x) { return x.Owner === me.user && x.Group === group && x.TFinalId; })[0];
+  if (!r) throw new Error('Transcript not ready yet');
+  return JSON.parse(DriveApp.getFileById(r.TFinalId).getBlob().getDataAsString());
+}
+function retryTranscript(me, group) {
+  if (!geminiKey()) throw new Error('Admin has not added the Gemini API key yet');
+  var rows = readObjects('Recordings').filter(function (x) { return x.Owner === me.user && (x.Group === group || x.RecID === group); });
+  rows.forEach(function (r) {
+    if (r.TJsonId) { if (r.TStatus !== 'Done') setRec(r.RecID, { TStatus: 'Done' }); }      // part already transcribed → only re-join
+    else setRec(r.RecID, { TStatus: 'Queued', Group: r.Group || r.RecID, Part: r.Part || 1, Parts: r.Parts || 1 });
+  });
+  scheduleTranscripts(5);
+  return true;
+}
+
+/* ---------- Gemini REST helpers ---------- */
+function geminiUpload(key, bytes, mime, name) {
+  var start = UrlFetchApp.fetch('https://generativelanguage.googleapis.com/upload/v1beta/files?key=' + key, {
+    method: 'post', contentType: 'application/json', muteHttpExceptions: true,
+    headers: { 'X-Goog-Upload-Protocol': 'resumable', 'X-Goog-Upload-Command': 'start',
+      'X-Goog-Upload-Header-Content-Length': String(bytes.length), 'X-Goog-Upload-Header-Content-Type': mime },
+    payload: JSON.stringify({ file: { display_name: name } }) });
+  var hd = start.getAllHeaders(), url = '';
+  Object.keys(hd).forEach(function (k) { if (k.toLowerCase() === 'x-goog-upload-url') url = hd[k]; });
+  if (!url) throw new Error('Gemini upload refused (' + start.getResponseCode() + '): ' + start.getContentText().slice(0, 150));
+  var up = UrlFetchApp.fetch(url, { method: 'post', contentType: mime, payload: bytes, muteHttpExceptions: true,
+    headers: { 'X-Goog-Upload-Offset': '0', 'X-Goog-Upload-Command': 'upload, finalize' } });
+  var f = JSON.parse(up.getContentText()).file;
+  if (!f) throw new Error('Gemini upload failed: ' + up.getContentText().slice(0, 150));
+  for (var i = 0; i < 30 && f.state && f.state !== 'ACTIVE'; i++) {
+    if (f.state === 'FAILED') throw new Error('Gemini could not read the audio file');
+    Utilities.sleep(2000);
+    f = JSON.parse(UrlFetchApp.fetch('https://generativelanguage.googleapis.com/v1beta/' + f.name + '?key=' + key, { muteHttpExceptions: true }).getContentText());
+  }
+  return f;
+}
+function geminiJSON(key, parts) {
+  var body = { contents: [{ role: 'user', parts: parts }], generationConfig: { responseMimeType: 'application/json', temperature: 0.2, maxOutputTokens: 32000 } };
+  var last = '';
+  for (var m = 0; m < GEMINI_MODELS.length; m++) {
+    for (var attempt = 0; attempt < 3; attempt++) {
+      var res = UrlFetchApp.fetch('https://generativelanguage.googleapis.com/v1beta/models/' + GEMINI_MODELS[m] + ':generateContent?key=' + key,
+        { method: 'post', contentType: 'application/json', payload: JSON.stringify(body), muteHttpExceptions: true });
+      var code = res.getResponseCode(), txt = res.getContentText();
+      if (code === 200) {
+        var j = JSON.parse(txt), c = j.candidates && j.candidates[0];
+        var out = c && c.content && c.content.parts ? c.content.parts.map(function (p) { return p.text || ''; }).join('') : '';
+        out = out.replace(/^```(json)?\s*/i, '').replace(/```\s*$/, '');
+        try { return JSON.parse(out); } catch (e) { return { raw: out }; }
+      }
+      last = code + ' ' + txt.slice(0, 160);
+      if (code === 404 || code === 400 && /model/i.test(txt)) break;      // model not available → try next model
+      if (code === 429 || code >= 500) { Utilities.sleep(15000 * (attempt + 1)); continue; }  // rate limit / busy → wait and retry
+      throw new Error('Gemini error ' + last);
+    }
+  }
+  throw new Error('Gemini error ' + last);
+}
+function testGemini() {
+  var key = geminiKey(); if (!key) return { ok: false, msg: 'Key removed' };
+  var r = UrlFetchApp.fetch('https://generativelanguage.googleapis.com/v1beta/models?key=' + key, { muteHttpExceptions: true });
+  return r.getResponseCode() === 200 ? { ok: true, msg: 'Key works' } : { ok: false, msg: 'Google rejected the key (' + r.getResponseCode() + ')' };
+}
+function jsonFile(name, obj) {
+  var folder = DriveApp.getFolderById(PropertiesService.getScriptProperties().getProperty('TFOLDER_ID'));
+  return folder.createFile(name + '.json', JSON.stringify(obj), 'application/json');
+}
+function setRec(recId, fields) {
+  var sh = sheet('Recordings'), row = findRow(sh, recId), h = SHEETS.Recordings; if (!row) return;
+  Object.keys(fields).forEach(function (k) { var c = h.indexOf(k); if (c >= 0) sh.getRange(row, c + 1).setValue(String(fields[k])); });
+}
+function shiftTime(t, offsetSec) {
+  var p = String(t || '0:0').split(':').map(Number), s = (p.length === 3 ? p[0] * 3600 + p[1] * 60 + p[2] : (p[0] || 0) * 60 + (p[1] || 0)) + Number(offsetSec || 0);
+  var h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60), sec = Math.floor(s % 60);
+  return (h ? h + ':' : '') + ('0' + m).slice(-2) + ':' + ('0' + sec).slice(-2);
 }
 
 /* ================= helpers ================= */

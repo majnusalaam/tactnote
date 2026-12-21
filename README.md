@@ -1,5 +1,5 @@
 # TaskPulse — Setup Guide
-*Created by Ajmeroli*
+*Created by Ajmeroli for SSKL*
 
 One app for mobile (Android APK with real alarms) and laptop (web page). All data lives in **your personal Google Sheet**. Meeting recordings go to **your Google Drive**. Everything is free.
 
@@ -67,6 +67,27 @@ Without these, the phone's battery saver will kill your alarms:
 - **Security:** 5 wrong attempts lock that user ID for 15 minutes. A banner stays on screen while the default password `123456` is in use.
 - **Keep screen awake** (Settings): ON by default while recording a meeting, optional while a task timer runs. Android uses a native keep-awake; the web app uses the browser's Screen Wake Lock (Chrome/Edge; works while the tab is visible). During a recording, **🌙 Dim screen** blacks out the display to save battery (double-tap to wake). Pressing the power button still turns the screen off, so don't press it while recording.
 - **Welcome screen** after every sign-in/unlock (tap to skip). **Congratulations screen with flowers** for 5 seconds whenever a task moves to Completed (tap to close).
+
+## Meeting transcription (Telugu · Tamil · Hindi · English → English)
+After you stop a recording, Google Gemini transcribes it, translates it to English, labels speakers, and writes a summary, decisions and action items. You get it in the app (Meeting → View transcript) and as a Google Doc in the Drive folder **TaskPulse Transcripts**.
+
+**One-time setup (admin):**
+1. Go to **aistudio.google.com** with your personal Google account → **Get API key** → **Create API key** → copy it (starts with `AIza`).
+2. Apps Script: paste the new `Code.gs` → Save → choose **setup** → **Run** → approve the new permissions (internet access, triggers, Google Docs).
+3. Deploy → Manage deployments → ✏️ Edit → Version: **New version** → Deploy.
+4. App → Settings → **Meeting transcription** → paste the key → **Save & test** → you should see "✓ Key works".
+
+**How it runs:**
+- The app records in 8-minute parts behind the scenes (one meeting can have several audio files). A single Google request stops after ~60 seconds, so each part is transcribed separately and then joined.
+- Transcription runs in the background on Google's side, so you can close the app. A 1-hour meeting usually takes about 5–15 minutes. The Meeting tab updates every 30 seconds while it's working.
+- Action items have **＋ Task** buttons. Due dates written as dates (YYYY-MM-DD) become the task deadline; others are kept in the task notes.
+- If something fails, tap **↻ Retry**. Only the failed parts run again.
+
+**Privacy and cost:**
+- On Google's **free** tier, Google may use the audio to improve its products and people may review it. For confidential company meetings, turn on billing for the key in AI Studio. It then costs roughly a few rupees per hour of meeting and isn't used for training.
+- Free-tier limits: many meetings in a day may hit Google's rate limits. Parts then wait and retry automatically.
+
+**Accuracy:** good for clear speech, weaker with people talking over each other, heavy background noise or very fast code-mixed speech. Names, ₹ amounts and figures can come out wrong, so check them before sharing. Speakers are labelled "Speaker 1, 2…" unless someone is addressed by name, and labels can change between 8-minute parts.
 
 ## How it works
 
