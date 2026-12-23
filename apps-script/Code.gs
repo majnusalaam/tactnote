@@ -1,5 +1,5 @@
 /**
- * TaskPulse — Google Sheet backend (Google Apps Script) · multi-user with login
+ * TactNote — Google Sheet backend (Google Apps Script) · multi-user with login
  * Created by Ajmeroli for SSKL
  *
  * 1. Open your Google Sheet > Extensions > Apps Script, replace all code with this file. Save.
@@ -63,7 +63,7 @@ function setup() {
   if (!readObjects('Categories').some(function (c) { return c.Owner === DEFAULT_ADMIN.user; })) seedCategories(DEFAULT_ADMIN.user);
 
   var p = PropertiesService.getScriptProperties();
-  if (!p.getProperty('FOLDER_ID')) p.setProperty('FOLDER_ID', DriveApp.createFolder('TaskPulse Recordings').getId());
+  if (!p.getProperty('FOLDER_ID')) p.setProperty('FOLDER_ID', DriveApp.createFolder('TactNote Recordings').getId());
   p.deleteProperty('SCHEMA'); ensureSchema();
   ScriptApp.getProjectTriggers(); UrlFetchApp; DocumentApp;   // asks for trigger / internet / Docs permission once
   Logger.log('Setup done. Admin login → user: ' + DEFAULT_ADMIN.user + '  password: ' + DEFAULT_ADMIN.pass + '  (change it in the app)');
@@ -92,13 +92,13 @@ function dailyEmail() {
       var od = t.Deadline && t.Deadline < today;
       return '<tr><td>' + esc(t.Task) + '</td><td>' + esc(t.Category) + '</td><td>' + esc(t.Status) + '</td><td style="color:' + (od ? '#dc2626' : '#111') + '">' + (t.Deadline || '-') + (od ? ' (OVERDUE)' : '') + '</td><td>' + esc(t.People) + '</td></tr>';
     }).join('');
-    MailApp.sendEmail({ to: u.Email, subject: 'TaskPulse — ' + open.length + ' pending task(s) · ' + today,
+    MailApp.sendEmail({ to: u.Email, subject: 'TactNote — ' + open.length + ' pending task(s) · ' + today,
       htmlBody: '<p>Hi ' + esc(u.Name || u.Username) + ',</p><table border="1" cellpadding="6" style="border-collapse:collapse;font-family:Arial;font-size:13px"><tr style="background:#1f2937;color:#fff"><th>Task</th><th>Category</th><th>Status</th><th>Deadline</th><th>People</th></tr>' + rows + '</table><p style="color:#bbb;font-size:9px">Created by Ajmeroli for SSKL</p>' });
   });
 }
 
 /* ================= API ================= */
-function doGet() { return json({ ok: true, app: 'TaskPulse', time: new Date().toISOString() }); }
+function doGet() { return json({ ok: true, app: 'TactNote', time: new Date().toISOString() }); }
 
 function doPost(e) {
   try {
@@ -321,7 +321,7 @@ function ensureSchema() {
     sh.getRange(1, 1, 1, h.length).setValues([h]).setFontWeight('bold').setBackground('#1f2937').setFontColor('#ffffff');
     sh.getRange(2, 1, sh.getMaxRows() - 1, h.length).setNumberFormat('@');
   });
-  if (!p.getProperty('TFOLDER_ID')) p.setProperty('TFOLDER_ID', DriveApp.createFolder('TaskPulse Transcripts').getId());
+  if (!p.getProperty('TFOLDER_ID')) p.setProperty('TFOLDER_ID', DriveApp.createFolder('TactNote Transcripts').getId());
   p.setProperty('SCHEMA', '3');
 }
 

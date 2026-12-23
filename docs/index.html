@@ -3,9 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#0b1020">
-<title>TaskPulse</title>
+<meta name="theme-color" content="#160c07">
+<title>TactNote</title>
 <link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-192.png">
 <style>
 :root{
   --glass:rgba(255,255,255,.09);--glass2:rgba(255,255,255,.14);--line:rgba(255,255,255,.18);
@@ -35,8 +37,9 @@ header{display:flex;align-items:center;gap:12px;padding:calc(env(safe-area-inset
 .logo span{animation:spin 12s linear infinite reverse}
 @keyframes spin{to{transform:rotate(360deg)}}
 header h1{font-size:19px;margin:0;letter-spacing:.2px}
+header>div:nth-child(2){margin-right:auto;min-width:0}
 header .sub{font-size:12px;color:var(--mute)}
-.sync{margin-left:auto;display:flex;align-items:center;gap:7px;font-size:12px;color:var(--mute);padding:7px 11px;border-radius:99px;background:var(--glass);border:1px solid var(--line);backdrop-filter:var(--blur);-webkit-backdrop-filter:var(--blur);cursor:pointer}
+.sync{display:flex;align-items:center;gap:7px;font-size:12px;color:var(--mute);padding:7px 11px;border-radius:99px;background:var(--glass);border:1px solid var(--line);backdrop-filter:var(--blur);-webkit-backdrop-filter:var(--blur);cursor:pointer}
 .dot{width:8px;height:8px;border-radius:50%;background:var(--mute)}
 .dot.ok{background:var(--ok);box-shadow:0 0 10px var(--ok)}.dot.busy{background:var(--warn);animation:blink 1s infinite}.dot.err{background:var(--bad)}.dot.local{background:#a78bfa}
 @keyframes blink{50%{opacity:.3}}
@@ -179,6 +182,7 @@ textarea.in{min-height:70px;resize:vertical}
 .wm{position:fixed;right:8px;bottom:2px;z-index:60;font-size:6.5px;color:rgba(160,160,160,.28);pointer-events:none;letter-spacing:.2px}
 @media(max-width:600px){.search{flex:1 1 100%;order:-1}.chips{flex:1 1 100%}.kpis{grid-template-columns:repeat(2,1fr)}#list{grid-template-columns:1fr}nav button{min-width:56px;padding:8px 10px}.kpi b{font-size:21px}}
 @media(min-width:1000px){main{padding-bottom:110px}}
+
 @media print{#bg,nav,.fab,header .sync,.toolbar,.noprint{display:none!important}body,html{background:#fff;color:#000;overflow:visible}main{overflow:visible}.glass{background:#fff;border:1px solid #ccc;box-shadow:none;backdrop-filter:none}.view{display:none!important}.view.on{display:block!important}.li .m,.day h4 span,.mini{color:#444}.wm{color:#999}}
 
 /* ---------- login ---------- */
@@ -336,6 +340,123 @@ body.locked #login,#login.out{display:grid}
 .trx a.btn{color:var(--txt)}
 .warnline{font-size:12px;padding:8px 11px;border-radius:12px;background:rgba(255,181,71,.12);border:1px solid rgba(255,181,71,.3);color:#ffe0a8;margin-top:10px}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+/* =================== LEATHER THEME (dark default · body.light = tan leather) =================== */
+:root{--grain:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='220' height='220'><filter id='f'><feTurbulence type='fractalNoise' baseFrequency='.55' numOctaves='3' seed='7' stitchTiles='stitch' result='t'/><feDiffuseLighting in='t' lighting-color='%23fff' surfaceScale='2.2'><feDistantLight azimuth='225' elevation='52'/></feDiffuseLighting></filter><rect width='100%25' height='100%25' filter='url(%23f)'/></svg>");--fine:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='140' height='140'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='1.4' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .5 0'/></filter><rect width='100%25' height='100%25' filter='url(%23n)'/></svg>");
+  --txt:#f3e6d3;--mute:rgba(232,214,190,.64);--acc:#d39a4e;--acc2:#ecc57f;--line:rgba(232,196,140,.24);
+  --lb1:#3b2416;--lb2:#160c07;--g1:#c8873e;
+  --panel:#3a2417;--panel2:#2a190f;--stitch:rgba(236,197,127,.5);--ink:#2a170b;--field:rgba(0,0,0,.26);--hl:rgba(255,226,180,.1)}
+body.light{--txt:#3a2314;--mute:rgba(70,42,22,.66);--acc:#9a5a22;--acc2:#c3823b;--line:rgba(110,66,30,.26);
+  --panel:#f1dfc3;--panel2:#e2c7a0;--stitch:rgba(120,70,28,.5);--ink:#fff8ee;--field:rgba(255,255,255,.55);--hl:rgba(255,255,255,.45)}
+html,body{background:var(--lb2);color:var(--txt);transition:background-color .5s,color .5s}
+#bg{background:var(--fine),var(--grain),radial-gradient(ellipse 120% 90% at 50% 25%,var(--lb1),var(--lb2) 80%);background-blend-mode:normal,soft-light,normal;background-size:140px,220px,cover}
+body.light #bg{background:var(--fine),var(--grain),radial-gradient(ellipse 120% 90% at 50% 20%,#ecd5b2,#b98a5c 85%);background-blend-mode:normal,soft-light,normal;background-size:140px,220px,cover}
+.blob{mix-blend-mode:soft-light;opacity:.35;filter:blur(90px)}
+.b1,.b2,.b3{background:var(--g1)}.b2{opacity:.22}.b3{background:#ffe2b0;opacity:.15}
+body.light .blob{opacity:.25}
+#bgShade{background:radial-gradient(ellipse at 50% 40%,transparent 40%,rgba(0,0,0,.45))}
+body.light #bgShade{background:radial-gradient(ellipse at 50% 40%,transparent 45%,rgba(80,40,10,.25))}
+/* leather panel + saddle stitching */
+.glass{background:linear-gradient(165deg,var(--hl),transparent 45%),var(--fine),var(--grain),linear-gradient(160deg,var(--panel),var(--panel2));
+  background-blend-mode:normal,normal,soft-light,normal;background-size:auto,140px,220px,auto;
+  border:1px solid rgba(0,0,0,.45);outline:1.6px dashed var(--stitch);outline-offset:-7px;
+  box-shadow:0 12px 32px rgba(0,0,0,.42),0 2px 0 rgba(0,0,0,.25),inset 0 1px 0 rgba(255,230,190,.14),inset 0 -3px 8px rgba(0,0,0,.3);
+  backdrop-filter:none;-webkit-backdrop-filter:none;transition:background .5s,box-shadow .5s}
+body.light .glass{border-color:rgba(90,50,20,.35);box-shadow:0 10px 26px rgba(70,35,10,.25),inset 0 1px 0 rgba(255,255,255,.6),inset 0 -3px 8px rgba(90,50,20,.15)}
+.card{outline-offset:-6px}.card::before{width:5px;opacity:.9}
+.kpi{outline-offset:-6px}
+nav.glass{outline-offset:-6px;border-radius:26px}
+nav button.on{background:linear-gradient(180deg,rgba(236,197,127,.32),rgba(211,154,78,.16));color:var(--txt);box-shadow:inset 0 1px 0 rgba(255,230,190,.3),inset 0 -2px 4px rgba(0,0,0,.25)}
+nav button{color:var(--mute)}
+header h1{text-shadow:0 1px 0 rgba(0,0,0,.45),0 -1px 0 rgba(255,230,190,.08)}
+body.light header h1{text-shadow:0 1px 0 rgba(255,255,255,.6)}
+.logo{background:conic-gradient(from 210deg,#7a4a22,#ecc57f,#b9803c,#7a4a22);box-shadow:0 4px 14px rgba(0,0,0,.45),inset 0 1px 1px rgba(255,240,210,.6)}
+.logo span{color:var(--ink);text-shadow:none}
+body.light .logo span{color:#3a2314}
+/* brass buttons, debossed fields */
+.btn.pri,.fab{background:linear-gradient(180deg,#f0c983,#c58a42 55%,#a86d2e);color:#2a170b;box-shadow:0 3px 0 #6e4317,0 6px 14px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,245,220,.7)}
+.btn.pri:active{transform:translateY(2px);box-shadow:0 1px 0 #6e4317,inset 0 1px 0 rgba(255,245,220,.6)}
+.fab{border-radius:50%;outline:1.6px dashed rgba(70,40,12,.45);outline-offset:-6px}.fab svg{color:#2a170b}
+.btn.gh{background:rgba(0,0,0,.18);border:1px solid var(--line);box-shadow:inset 0 1px 0 rgba(255,230,190,.08)}
+body.light .btn.gh{background:rgba(255,255,255,.35)}
+.btn.dg{background:rgba(160,40,30,.22);color:#ffb8a8;border-color:rgba(200,80,60,.45)}
+body.light .btn.dg{color:#8a2216;background:rgba(200,80,60,.12)}
+.in,.search,select.pill{background:var(--field);border:1px solid rgba(0,0,0,.35);box-shadow:inset 0 2px 5px rgba(0,0,0,.35),0 1px 0 rgba(255,230,190,.08);color:var(--txt)}
+body.light .in,body.light .search,body.light select.pill{border-color:rgba(110,66,30,.3);box-shadow:inset 0 2px 4px rgba(90,50,20,.18),0 1px 0 rgba(255,255,255,.6)}
+.search::placeholder,.in::placeholder{color:var(--mute)}
+.chip{background:rgba(0,0,0,.2);border-color:var(--line);backdrop-filter:none;-webkit-backdrop-filter:none}
+body.light .chip{background:rgba(255,255,255,.35)}
+.chip.on{background:linear-gradient(180deg,#f0c983,#c58a42);color:#2a170b;border-color:#8a5a26;box-shadow:inset 0 1px 0 rgba(255,245,220,.7)}
+.pchip.on{background:linear-gradient(180deg,#f0c983,#c58a42);border-color:#8a5a26;color:#2a170b}
+.seg{background:var(--field)}.seg button.on{background:linear-gradient(180deg,#f0c983,#c58a42);color:#2a170b}
+.tag{background:rgba(0,0,0,.22);color:var(--mute)}.tag.dl{color:var(--txt)}
+body.light .tag{background:rgba(110,66,30,.1)}
+body.light .tag.od{color:#9b1c2c;background:rgba(200,60,70,.14)}body.light .tag.soon{color:#8a5200;background:rgba(220,150,40,.18)}
+body.light .tag.pr-High{color:#9b1c2c}body.light .tag.pr-Low{color:#0f6e57}
+.ib{background:rgba(0,0,0,.2);border-color:var(--line)}body.light .ib{background:rgba(255,255,255,.4)}
+.sync{background:rgba(0,0,0,.22);border-color:var(--line);backdrop-filter:none;-webkit-backdrop-filter:none}
+body.light .sync{background:rgba(255,255,255,.4)}
+.av{border-color:var(--panel2)}
+.bar .tr{background:rgba(0,0,0,.25);box-shadow:inset 0 1px 3px rgba(0,0,0,.4)}
+body.light .bar .tr{background:rgba(110,66,30,.12)}
+.bar .fl{background:linear-gradient(90deg,var(--c1,#b9803c),var(--c2,#ecc57f))}
+.col .cb{background:linear-gradient(180deg,#ecc57f,#a86d2e)}
+.ring{background:conic-gradient(#d39a4e calc(var(--p)*1%),rgba(0,0,0,.22) 0)}.ring div{background:var(--panel2)}
+.insight{background:rgba(211,154,78,.14);border-color:rgba(236,197,127,.35)}
+.sheet.glass{background:linear-gradient(165deg,var(--hl),transparent 45%),var(--fine),var(--grain),linear-gradient(160deg,var(--panel),var(--panel2));background-blend-mode:normal,normal,soft-light,normal;background-size:auto,140px,220px,auto}
+#toast{color:var(--txt)}
+.li,.recitem,.mtg,.urow,.awrow,.day .li{border-color:var(--line)}
+.empty{color:var(--mute)}
+select.pill option,select.in option{color:#2a170b;background:#f1dfc3}
+#luser{color:var(--txt)}#ldots i{background:var(--acc2);box-shadow:0 0 8px rgba(236,197,127,.8)}
+.uline{background:var(--line)}.uline::after{background:linear-gradient(90deg,#b9803c,#ecc57f)}
+#lpath{stroke:var(--line)}
+#welcome{background:var(--fine),radial-gradient(ellipse at 50% 40%,var(--lb1),var(--lb2) 90%)}
+body.light #welcome{background:var(--fine),radial-gradient(ellipse at 50% 40%,#f3e2c6,#c79e70 95%)}
+.wname .l{background:linear-gradient(135deg,#fff3dc,#ecc57f 50%,#c58a42);-webkit-background-clip:text;background-clip:text;color:transparent}
+body.light .wname .l{background:linear-gradient(135deg,#6e3d14,#a86d2e 50%,#3a2314);-webkit-background-clip:text;background-clip:text}
+.wchip{color:var(--txt)}
+.tog input:checked+span{background:linear-gradient(180deg,#f0c983,#c58a42)}
+.warnline{color:var(--txt)}
+body.light .tst.run{color:#3d4f9a}body.light .tst.ok{color:#156b3a}body.light .tst.bad{color:#9b1c2c}body.light .tst.up{color:#8a5200}
+body.light .timer.live{color:#9b1c2c}
+body.light .lmsg{color:#9b1c2c}
+body.light .mtg .ln a,body.light .mtg .ln button{background:rgba(255,255,255,.4)}
+.mtg .ln .go{background:linear-gradient(180deg,#f0c983,#c58a42);color:#2a170b}
+.recbtn{background:radial-gradient(circle at 35% 30%,#e8775f,#9b2e1d 70%);box-shadow:0 6px 0 #5e1a0f,0 14px 30px rgba(0,0,0,.45),inset 0 2px 2px rgba(255,210,190,.5);outline:2px dashed rgba(255,220,200,.45);outline-offset:-10px}
+/* ---------- light/dark switch (header, right) ---------- */
+.thm{position:relative;width:62px;height:32px;border-radius:99px;border:1px solid rgba(0,0,0,.45);cursor:pointer;flex:none;padding:0;
+  background:var(--fine),linear-gradient(180deg,#24150c,#3d2617);box-shadow:inset 0 2px 6px rgba(0,0,0,.55),0 1px 0 rgba(255,230,190,.1);transition:background .5s}
+body.light .thm{background:var(--fine),linear-gradient(180deg,#d8b58a,#f0dcbd);border-color:rgba(110,66,30,.4);box-shadow:inset 0 2px 5px rgba(90,50,20,.3),0 1px 0 rgba(255,255,255,.6)}
+.thm .kn{position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;display:grid;place-items:center;font-size:13px;
+  background:radial-gradient(circle at 35% 30%,#fff1d4,#c9c3d8 60%,#8d86a6);box-shadow:0 2px 5px rgba(0,0,0,.5);transition:transform .55s cubic-bezier(.4,1.6,.4,1),background .5s}
+body.light .thm .kn{transform:translateX(30px) rotate(360deg);background:radial-gradient(circle at 35% 30%,#fff7c2,#ffcf4a 55%,#e8962a);box-shadow:0 0 12px rgba(255,190,60,.8),0 2px 5px rgba(120,60,10,.4)}
+.thm .st{position:absolute;inset:0;pointer-events:none}
+.thm .st i{position:absolute;width:2px;height:2px;border-radius:50%;background:#fff5dd;opacity:.9;transition:opacity .4s}
+body.light .thm .st i{opacity:0}
+.thm .cl{position:absolute;left:9px;top:11px;width:16px;height:7px;border-radius:9px;background:#fff;opacity:0;transition:opacity .4s,transform .5s;transform:translateX(-6px)}
+body.light .thm .cl{opacity:.85;transform:none}
+::view-transition-old(root),::view-transition-new(root){animation:none;mix-blend-mode:normal}
+/* ---------- transcript back bar ---------- */
+.trbar{position:sticky;top:-18px;z-index:3;display:flex;align-items:center;gap:10px;margin:-18px -18px 10px;padding:12px 14px;
+  background:linear-gradient(180deg,var(--panel),var(--panel2));border-bottom:1px dashed var(--stitch);border-radius:26px 26px 0 0}
+.backb{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);background:rgba(0,0,0,.2);color:var(--txt);padding:8px 14px 8px 10px;border-radius:99px;font-weight:600;cursor:pointer;transition:transform .2s}
+body.light .backb{background:rgba(255,255,255,.45)}
+.backb:active{transform:translateX(-3px)}.backb svg{width:18px;height:18px}
+.trbar .tt2{font-weight:650;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:14px;opacity:.85}
+
+body.light .trx .tl b{filter:brightness(.5) saturate(1.6)}
+body.light .warnline{background:rgba(220,150,40,.14);border-color:rgba(160,100,30,.35)}
+body.light .insight{background:rgba(160,100,30,.1)}
+header .sub{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@media(max-width:440px){header{gap:9px;padding-left:14px;padding-right:14px}header h1{font-size:17px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#syncTxt{display:none}.sync{padding:9px}.logo{width:32px;height:32px}}
+
+
+/* TactNote logo */
+.logo{background:none!important;animation:none!important;padding:0;overflow:hidden;border-radius:11px;box-shadow:0 4px 14px rgba(0,0,0,.45),0 0 0 1px rgba(255,230,190,.18)!important}
+.logo img{width:100%;height:100%;display:block}
+.lcard .logo{border-radius:18px;animation:logoIn 1s cubic-bezier(.3,1.5,.5,1) both!important}
+@keyframes logoIn{from{transform:scale(.4) rotate(-20deg);opacity:0}}
 </style>
 </head>
 <body class="locked">
@@ -343,9 +464,10 @@ body.locked #login,#login.out{display:grid}
 
 <div id="app">
   <header>
-    <div class="logo"><span>✓</span></div>
+    <div class="logo"><img src="icon.svg" alt="TactNote"></div>
     <div><h1 id="hTitle">Tasks</h1><div class="sub" id="hSub"></div></div>
-    <div class="sync" id="syncBtn" title="Sync now"><span class="dot" id="syncDot"></span><span id="syncTxt">Local</span></div>
+    <button class="thm" id="thmBtn" title="Light / dark mode" aria-label="Toggle light or dark mode"><span class="st"><i style="left:34px;top:8px"></i><i style="left:46px;top:15px"></i><i style="left:40px;top:22px"></i><i style="left:52px;top:7px"></i></span><span class="cl"></span><span class="kn" id="thmKn">🌙</span></button>
+    <div class="sync" id="syncBtn" title="Sync now" style="margin-left:8px"><span class="dot" id="syncDot"></span><span id="syncTxt">Local</span></div>
   </header>
   <main>
     <!-- TASKS -->
@@ -473,8 +595,8 @@ body.locked #login,#login.out{display:grid}
 <div class="glass" id="toast"></div>
 <div id="login">
   <div class="lcard glass" id="lcard">
-    <div class="logo"><span>✓</span></div>
-    <h2 class="lt">TaskPulse</h2>
+    <div class="logo"><img src="icon.svg" alt="TactNote"></div>
+    <h2 class="lt">TactNote</h2>
     <div class="mini" id="lsub">Sign in to your tasks</div>
     <div id="lbio">
       <div class="bioav" id="bioAv"></div>
@@ -511,14 +633,14 @@ body.locked #login,#login.out{display:grid}
 <div class="wm">Created by Ajmeroli for SSKL</div>
 
 <script>
-/* ================= TaskPulse · Created by Ajmeroli for SSKL ================= */
+/* ================= TactNote · Created by Ajmeroli for SSKL ================= */
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 const LS={get:(k,d)=>{try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set:(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){toast('Device storage full');return false}}};
 const STATUSES=['Open','In Progress','On Hold','Completed','Cancelled'];
 const PRI={High:'#ff6b81',Medium:'#7c9cff',Low:'#5ee6c7'};
 const DEF_CATS=['Planning & Analysis','MIS / Reports','Buyer Follow-up','Store Review','Director Ad-hoc','Meeting','Tools & Automation','Team / Interns','Personal'];
 /* ▼ Paste your Apps Script /exec URL here once, so nobody has to type it on the login screen */
-const API_URL='';
+const API_URL='https://script.google.com/macros/s/AKfycbz63N3fYNAA2tZlB9oLA0-O18T6BYoL0nvDivXoQs7wFisnWM2CrBjcLUKFEVSAP5Te/exec';
 const EMPTY=()=>({tasks:[],timelog:[],recordings:[],statuslog:[],people:[],categories:DEF_CATS.slice()});
 let SESSION=LS.get('tp_session',null);
 let CFG=Object.assign({apiUrl:'',digest:'09:00',lead:1,bg:'g1'},LS.get('tp_cfg',{}));
@@ -650,8 +772,12 @@ setInterval(tick,1000);
 $('#q').oninput=()=>renderTasks();
 
 /* ================= SHEETS (modals) ================= */
-function openSheet(html){$('#sheet').innerHTML='<div class="grab"></div>'+html;$('#sheet').classList.add('on');$('#scrim').classList.add('on');$('#sheet').scrollTop=0}
-function closeSheet(){$('#sheet').classList.remove('on');$('#scrim').classList.remove('on')}
+let sheetOpen=false;
+function openSheet(html){const keep=sheetOpen?$('#sheet').scrollTop:0;$('#sheet').innerHTML=(html.includes('class="trbar"')?'':'<div class="grab"></div>')+html;$('#sheet').classList.add('on');$('#scrim').classList.add('on');$('#sheet').scrollTop=0;
+  if(!sheetOpen){sheetOpen=true;try{history.pushState({tpSheet:1},'')}catch(e){}}}
+function closeSheet(fromBack){$('#sheet').classList.remove('on');$('#scrim').classList.remove('on');
+  if(sheetOpen){sheetOpen=false;if(fromBack!==true&&history.state&&history.state.tpSheet)try{history.back()}catch(e){}}}
+window.addEventListener('popstate',()=>{if(sheetOpen)closeSheet(true)});   // Android back button / swipe-back closes the open screen
 $('#scrim').onclick=closeSheet;
 function peopleChips(sel,container){
   const set=new Set(sel);
@@ -775,7 +901,7 @@ $('#logCsv').onclick=()=>{const f=$('#logFrom').value,t=$('#logTo').value;
   S.tasks.filter(x=>x.Status==='Completed'&&x.CompletedOn&&x.CompletedOn.slice(0,10)>=f&&x.CompletedOn.slice(0,10)<=t).forEach(x=>rows.push(['Completed',x.CompletedOn.slice(0,10),x.CompletedOn.slice(11),x.Task,x.Category,(x.People||'').split('|').join(', '),'Completed',taskMinutes(x.TaskID),x.Deadline,x.CompletedOn]));
   S.timelog.filter(l=>l.Date>=f&&l.Date<=t).forEach(l=>rows.push(['Time log',l.Date,l.Start?l.Start+'-'+l.End:'',l.Task,l.Category,'',l.Source,l.Minutes,'','']));
   const csv=rows.map(r=>r.map(c=>'"'+String(c??'').replace(/"/g,'""')+'"').join(',')).join('\n');
-  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+csv],{type:'text/csv'}));a.download=`TaskPulse_WorkLog_${f}_to_${t}.csv`;a.click()};
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+csv],{type:'text/csv'}));a.download=`TactNote_WorkLog_${f}_to_${t}.csv`;a.click()};
 
 /* ================= MEETING RECORDER (+IndexedDB queue) ================= */
 const IDB={db:null,open(){return this.db?Promise.resolve(this.db):new Promise((r,j)=>{const q=indexedDB.open('taskpulse',1);q.onupgradeneeded=()=>q.result.createObjectStore('recs',{keyPath:'RecID'});q.onsuccess=()=>{this.db=q.result;r(this.db)};q.onerror=j})},
@@ -881,11 +1007,12 @@ async function retryRecs(){if(!cloud()||uploading)return;uploading=true;
 
 /* ================= TRANSCRIPT VIEWER ================= */
 async function openTranscript(group){
-  openSheet('<h2>Transcript</h2><div class="mini">Loading…</div>');
-  let T;try{T=await api('getTranscript',{Group:group})}catch(e){openSheet(`<h2>Transcript</h2><div class="mini">✕ ${esc(e.message)}</div>`);return}
+  openSheet('<div class="trbar"><button class="backb" data-back="1"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>Back</button><span class="tt2">Meeting transcript</span></div><div class="mini">Loading…</div>');bindBack();
+  let T;try{T=await api('getTranscript',{Group:group})}catch(e){openSheet(`<div class="trbar"><button class="backb" data-back="1"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>Back</button><span class="tt2">Meeting transcript</span></div><div class="mini">✕ ${esc(e.message)}</div>`);bindBack();return}
+  if(!sheetOpen)return;
   const p1=S.recordings.find(r=>(r.Group||r.RecID)===group)||{};
   const ai=T.action_items||[];
-  openSheet(`<div class="trx"><h2 style="margin-bottom:4px">${esc(T.task)}</h2>
+  openSheet(`<div class="trbar"><button class="backb" data-back="1"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>Back</button><span class="tt2">${esc(T.task)}</span></div><div class="trx"><h2 style="margin-bottom:4px">${esc(T.task)}</h2>
     <div class="mini">${esc(fmtD(T.date))} · ${esc(T.start)}–${esc(T.end)} · ${fmtMin(T.minutes)}${T.languages&&T.languages.length?' · Spoken: '+esc(T.languages.join(', ')):''}</div>
     <div class="warnline">AI translation to English. Check names, numbers and amounts before sharing.</div>
     <h4>Summary</h4><div style="font-size:14px;line-height:1.55">${esc(T.summary||'—')}</div>
@@ -894,7 +1021,7 @@ async function openTranscript(group){
     ${ai.length?ai.map((a,i)=>`<div class="ai"><span>☐ ${esc(a.task)}${a.owner?` <span class="mini">· ${esc(a.owner)}</span>`:''}${a.due?` <span class="mini">· by ${esc(a.due)}</span>`:''}</span><button class="btn gh" data-ai="${i}">＋ Task</button></div>`).join(''):'<div class="mini">None found.</div>'}
     <h4>Transcript <span style="float:right;text-transform:none;letter-spacing:0"><button class="btn gh" id="trCopy" style="font-size:11px;padding:5px 10px">Copy</button>${p1.TDocUrl?` <a class="btn gh" href="${esc(p1.TDocUrl)}" target="_blank" style="font-size:11px;padding:5px 10px;text-decoration:none">Doc ↗</a>`:''}</span></h4>
     ${(T.transcript||[]).map(l=>`<div class="tl"><i>${esc(l.time)}</i>${l.speaker?`<b style="color:hsl(${hue(l.speaker)} 80% 75%)">${esc(l.speaker)}</b>`:''}${esc(l.text)}</div>`).join('')||'<div class="mini">No speech found.</div>'}
-    <div class="acts"><button class="btn gh" id="trClose">Close</button></div></div>`);
+    <div class="acts"><button class="btn gh" id="trClose">← Back to meetings</button></div></div>`);
   const addTask=(a,btn)=>{const okDate=/^\d{4}-\d{2}-\d{2}$/.test(a.due||''),inP=S.people.includes(a.owner);
     const t={TaskID:uid('T'),Task:a.task,Category:S.categories.includes('Meeting')?'Meeting':(S.categories[0]||''),Priority:'Medium',Date:today(),ReminderTime:'10:00',Deadline:okDate?a.due:'',People:inP?a.owner:'',Status:'Open',
       Notes:`From meeting "${T.task}" (${T.date})`+(a.owner&&!inP?` · Owner: ${a.owner}`:'')+(a.due&&!okDate?` · Due: ${a.due}`:''),CreatedOn:nowStamp()};
@@ -903,20 +1030,32 @@ async function openTranscript(group){
   if($('#aiAll'))$('#aiAll').onclick=()=>{$$('#sheet [data-ai]').forEach(b=>{if(!b.disabled)addTask(ai[+b.dataset.ai],b)});$('#aiAll').disabled=true;toast(ai.length+' tasks added')};
   $('#trCopy').onclick=()=>{const txt=`${T.task} · ${T.date} ${T.start}-${T.end}\n\nSUMMARY\n${T.summary||''}\n\nDECISIONS\n${(T.decisions||[]).map(d=>'- '+d).join('\n')}\n\nACTION ITEMS\n${ai.map(a=>'- '+a.task+(a.owner?' ('+a.owner+')':'')+(a.due?' by '+a.due:'')).join('\n')}\n\nTRANSCRIPT\n${(T.transcript||[]).map(l=>`[${l.time}] ${l.speaker?l.speaker+': ':''}${l.text}`).join('\n')}`;
     navigator.clipboard.writeText(txt).then(()=>toast('Copied')).catch(()=>toast('Copy not allowed here'))};
-  $('#trClose').onclick=closeSheet;
+  $('#trClose').onclick=closeSheet;bindBack();
 }
+function bindBack(){$$('#sheet [data-back]').forEach(b=>b.onclick=()=>closeSheet())}
 $('#trSave').onclick=async()=>{const k=$('#trKey').value.trim();if(!k){$('#trMsg').textContent='✕ Paste the key first';return}
   $('#trMsg').textContent='Testing key…';
   try{const r=await api('setGeminiKey',{key:k});$('#trMsg').textContent=(r.ok?'✓ ':'✕ ')+r.msg;$('#trKey').value='';await sync();$('#trState').textContent=S.transcribeReady?'✓ ready':'not set up'}
   catch(e){$('#trMsg').textContent='✕ '+e.message}};
 
 /* ================= SETTINGS ================= */
-const GRADS={g1:['#5b6cff','#18c8b0','#c23cff'],g2:['#ff5f6d','#ffc371','#c23cff'],g3:['#00c6ff','#0072ff','#7cffcb'],g4:['#f7797d','#c6ffdd','#fbd786'],g5:['#3a1c71','#d76d77','#ffaf7b']};
+const GRADS={g1:['#3b2416','#160c07','#c8873e','Espresso'],g2:['#4a1518','#1d0708','#d0624a','Oxblood'],g3:['#6e4222','#2e180a','#e0a35a','Saddle'],g4:['#1f2c42','#0a101c','#8fa8d6','Navy'],g5:['#34351b','#15160a','#c2b25a','Olive']};
+function applyTheme(animate,ev){
+  const light=CFG.theme==='light';
+  const go=()=>{document.body.classList.toggle('light',light);$('#thmKn').textContent=light?'☀️':'🌙';
+    document.querySelector('meta[name=theme-color]').setAttribute('content',light?'#e2c7a0':'#160c07')};
+  if(animate&&document.startViewTransition&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
+    const r=$('#thmBtn').getBoundingClientRect(),x=r.left+r.width/2,y=r.top+r.height/2,R=Math.hypot(Math.max(x,innerWidth-x),Math.max(y,innerHeight-y));
+    const vt=document.startViewTransition(go);
+    vt.ready.then(()=>document.documentElement.animate({clipPath:[`circle(0px at ${x}px ${y}px)`,`circle(${R}px at ${x}px ${y}px)`]},{duration:650,easing:'cubic-bezier(.4,0,.2,1)',pseudoElement:'::view-transition-new(root)'})).catch(()=>{});
+  }else go();
+}
+$('#thmBtn').onclick=()=>{CFG.theme=CFG.theme==='light'?'dark':'light';saveAll();applyTheme(true)};
 function applyBg(){const id=CFG.bg||'g1',img=$('#bgImg');
   if(id.startsWith('img:')){const b=BGS.find(x=>x.id===id);if(b){img.style.backgroundImage=`url(${b.data})`;img.classList.add('on');document.body.classList.add('hasImg');return}}
-  img.classList.remove('on');document.body.classList.remove('hasImg');const g=GRADS[id]||GRADS.g1;['--g1','--g2','--g3'].forEach((k,i)=>document.documentElement.style.setProperty(k,g[i]))}
+  img.classList.remove('on');document.body.classList.remove('hasImg');const g=GRADS[id]||GRADS.g1;[['--lb1',0],['--lb2',1],['--g1',2]].forEach(([k,i])=>document.documentElement.style.setProperty(k,g[i]))}
 function renderSet(){
-  $('#bgs').innerHTML=Object.entries(GRADS).map(([k,g])=>`<div class="bgt ${CFG.bg===k?'on':''}" data-bg="${k}" style="background:linear-gradient(160deg,${g.join(',')})"></div>`).join('')+
+  $('#bgs').innerHTML=Object.entries(GRADS).map(([k,g])=>`<div class="bgt ${CFG.bg===k?'on':''}" data-bg="${k}" title="${g[3]}" style="background:var(--fine),var(--grain),radial-gradient(circle at 40% 30%,${g[0]},${g[1]});background-blend-mode:normal,soft-light,normal;background-size:140px,220px,cover;outline:1.5px dashed rgba(236,197,127,.5);outline-offset:-6px"><span style="position:absolute;bottom:6px;left:0;right:0;text-align:center;font-size:10.5px;color:#f3e6d3;text-shadow:0 1px 2px #000">${g[3]}</span></div>`).join('')+
     BGS.map(b=>`<div class="bgt ${CFG.bg===b.id?'on':''}" data-bg="${b.id}" style="background-image:url(${b.data})"><div class="x" data-rm="${b.id}">✕</div></div>`).join('')+'<div class="bgt add" id="bgAdd">+</div>';
   $$('[data-bg]').forEach(e=>e.onclick=ev=>{if(ev.target.dataset.rm)return;CFG.bg=e.dataset.bg;saveAll();applyBg();renderSet()});
   $$('[data-rm]').forEach(e=>e.onclick=()=>{BGS=BGS.filter(b=>b.id!==e.dataset.rm);if(CFG.bg===e.dataset.rm)CFG.bg='g1';LS.set('tp_bgs',BGS);saveAll();applyBg();renderSet()});
@@ -961,7 +1100,7 @@ async function scheduleAlarms(){
         const w2=at(t.Deadline,CFG.digest);if(w2>now)list.push({id:nid(t.TaskID,'t'),title:'🔴 Due TODAY: '+t.Task,body,channelId:'tp_alarm',extra,schedule:{at:w2,allowWhileIdle:true}})}
     });
     if(CFG.digest){const[h,m]=CFG.digest.split(':').map(Number);const n=S.tasks.filter(isOpen).length;
-      list.push({id:1,title:'☀️ Daily task check',body:`Open TaskPulse: review today's tasks (${n} open at last sync)`,channelId:'tp_alarm',schedule:{on:{hour:h,minute:m},allowWhileIdle:true}})}
+      list.push({id:1,title:'☀️ Daily task check',body:`Open TactNote: review today's tasks (${n} open at last sync)`,channelId:'tp_alarm',schedule:{on:{hour:h,minute:m},allowWhileIdle:true}})}
     for(let i=0;i<list.length;i+=50)await ln.schedule({notifications:list.slice(i,i+50)});
   }catch(e){console.warn('alarms',e)}
 }
@@ -971,8 +1110,8 @@ setInterval(()=>{if(native()||!('Notification'in window)||Notification.permissio
   S.tasks.filter(x=>isOpen(x)&&x.ReminderTime===t&&(!x.Date||x.Date<=td)).forEach(x=>{const k=x.TaskID+td;if(fired[k])return;fired[k]=1;LS.set('tp_fired',fired);new Notification('⏰ '+x.Task,{body:x.Deadline?'Deadline '+fmtD(x.Deadline):x.Status})})},20000);
 $('#sPerm').onclick=async()=>{if(native()){const ln=LN();const r=await ln.requestPermissions();toast('Notifications: '+r.display);scheduleAlarms()}else if('Notification'in window){const r=await Notification.requestPermission();toast('Notifications: '+r)}};
 $('#sExact').onclick=async()=>{const ln=LN();if(native()&&ln&&ln.changeExactNotificationSetting){await ln.changeExactNotificationSetting();scheduleAlarms()}else toast('Only needed in the Android app')};
-$('#sTestN').onclick=async()=>{if(native()){const ln=LN();await scheduleAlarms();await ln.schedule({notifications:[{id:2,title:'⏰ TaskPulse test alarm',body:'Alarms are working.',channelId:'tp_alarm',schedule:{at:new Date(Date.now()+5000),allowWhileIdle:true}}]});toast('Alarm in 5 sec: lock the phone to test')}
-  else if(Notification.permission==='granted')setTimeout(()=>new Notification('⏰ TaskPulse test',{body:'Browser reminders are working.'}),3000);else toast('Allow notifications first')};
+$('#sTestN').onclick=async()=>{if(native()){const ln=LN();await scheduleAlarms();await ln.schedule({notifications:[{id:2,title:'⏰ TactNote test alarm',body:'Alarms are working.',channelId:'tp_alarm',schedule:{at:new Date(Date.now()+5000),allowWhileIdle:true}}]});toast('Alarm in 5 sec: lock the phone to test')}
+  else if(Notification.permission==='granted')setTimeout(()=>new Notification('⏰ TactNote test',{body:'Browser reminders are working.'}),3000);else toast('Allow notifications first')};
 
 
 /* ================= KEEP AWAKE ================= */
@@ -1102,7 +1241,7 @@ $('#pwSave').onclick=async()=>{const o=$('#pwOld').value,n=$('#pwNew').value,n2=
   try{await api('changePassword',{old:o,new:n});SESSION.defaultPw=false;LS.set('tp_session',SESSION);['#pwOld','#pwNew','#pwNew2'].forEach(x=>$(x).value='');$('#pwMsg').textContent='✓ Password changed';renderBanner()}
   catch(e){$('#pwMsg').textContent='✕ '+e.message}};
 $('#sUrlB').onclick=()=>{CFG.apiUrl=$('#sUrl').value.trim();saveAll();toast('Server saved');sync()};
-$('#logoutB').onclick=()=>{if(confirm('Sign out of TaskPulse?'))logout()};
+$('#logoutB').onclick=()=>{if(confirm('Sign out of TactNote?'))logout()};
 
 /* ================= LOGIN ================= */
 const lpw=$('#lpw'),ldots=$('#ldots'),lbox=$('#lpwBox'),lstage=$('#lstage'),lbtn=$('#lbtn');
@@ -1191,7 +1330,7 @@ function showBioLock(msg){document.body.classList.add('locked');closeSheet();con
   $('#bioAv').textContent=initials(u.Name||u.Username);$('#bioAv').style.background=`hsl(${hue(u.Username)} 75% 72%)`;$('#bioName').textContent=u.Name;
   $('#fpBtn').className='fp';$('#bioMsg').textContent=msg||'';setTimeout(bioUnlock,500)}
 async function bioUnlock(){if(bioBusy)return;bioBusy=true;$('#fpBtn').className='fp';$('#bioMsg').textContent='';
-  try{await BIO().verifyIdentity({reason:'Unlock TaskPulse',title:'Unlock TaskPulse',subtitle:'Signed in as '+SESSION.user.Name,description:'Touch the fingerprint sensor',useFallback:true,maxAttempts:5});
+  try{await BIO().verifyIdentity({reason:'Unlock TactNote',title:'Unlock TactNote',subtitle:'Signed in as '+SESSION.user.Name,description:'Touch the fingerprint sensor',useFallback:true,maxAttempts:5});
     $('#fpBtn').className='fp ok';$('#bioBtn').classList.add('ok');$('#bioBtn').textContent='✓ Unlocked';await wait(750);
     $('#login').classList.add('out');const first=!document.body.dataset.entered;
     if(first)enterApp(true);else{document.body.classList.remove('locked');render();sync();showWelcome()}
@@ -1207,7 +1346,7 @@ setInterval(()=>{if(SESSION&&!document.body.classList.contains('locked')&&SESSIO
 let hiddenAt=0;
 document.addEventListener('visibilitychange',()=>{if(document.hidden){hiddenAt=Date.now();return}
   if(native()&&SESSION&&!REC&&!document.body.classList.contains('locked')&&hiddenAt&&Date.now()-hiddenAt>60000){if(SESSION.bio)showBioLock();else{forceLogout('Please sign in again.')}}});
-function boot(){applyBg();
+function boot(){applyTheme(false);applyBg();
   if(SESSION&&SESSION.exp>Date.now()){
     if(native()){if(SESSION.bio)showBioLock();else{clearSession();showLogin()}}   // Android: fingerprint every time, else password
     else enterApp(false);                                                          // web: still inside the 1-hour window (page reload)
