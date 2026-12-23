@@ -1,5 +1,5 @@
-# TaskPulse — Setup Guide
-*Created by Ajmeroli*
+# TactNote — Setup Guide
+*Created by Ajmeroli for SSKL*
 
 One app for mobile (Android APK with real alarms) and laptop (web page). All data lives in **your personal Google Sheet**. Meeting recordings go to **your Google Drive**. Everything is free.
 
@@ -14,7 +14,7 @@ package.json, capacitor.config.json → APK build settings
 
 ## Step 1: Google Sheet backend (10 min)
 
-1. Log in to your **personal** Google account → create a new Google Sheet named `TaskPulse`.
+1. Log in to your **personal** Google account → create a new Google Sheet named `TactNote`.
 2. **Extensions → Apps Script**. Delete the sample code and paste all of `apps-script/Code.gs`. Save.
 3. In the function dropdown choose **setup** → **Run** → approve the permissions (Advanced → Go to project).
    This creates the default admin login: **user `ajmer` / password `123456`**. Change it after your first sign-in.
@@ -45,15 +45,15 @@ The code is public, but your data and token are not: both stay in your Sheet and
 
 1. In the GitHub repo open the **Actions** tab → enable workflows if asked → **Build APK** → **Run workflow**.
    (Each upload to `main` also triggers a build.)
-2. Wait about 6–8 min for the green ✓ → open the run → **Artifacts → TaskPulse-APK** → download the zip → unzip → `TaskPulse.apk`.
+2. Wait about 6–8 min for the green ✓ → open the run → **Artifacts → TactNote-APK** → download the zip → unzip → `TactNote.apk`.
 3. Send it to your phone (Drive / WhatsApp to self) → open → allow **Install unknown apps** → Install.
 4. Open the app → sign in (⚙ Server URL first, unless you set API_URL) → **Settings** → tap **Allow notifications** → tap **Exact alarm setting** and turn it ON → **Test alarm**.
 
 ### Must-do on Indian Android phones (Vivo, Oppo, Xiaomi, Realme, Samsung)
 Without these, the phone's battery saver will kill your alarms:
-- Settings → Apps → TaskPulse → **Battery → Unrestricted / No restrictions**
+- Settings → Apps → TactNote → **Battery → Unrestricted / No restrictions**
 - **Autostart: ON** (Xiaomi/Vivo/Oppo)
-- Recent apps → long-press TaskPulse → **Lock** (Xiaomi/Realme)
+- Recent apps → long-press TactNote → **Lock** (Xiaomi/Realme)
 
 ---
 
@@ -69,7 +69,7 @@ Without these, the phone's battery saver will kill your alarms:
 - **Welcome screen** after every sign-in/unlock (tap to skip). **Congratulations screen with flowers** for 5 seconds whenever a task moves to Completed (tap to close).
 
 ## Meeting transcription (Telugu · Tamil · Hindi · English → English)
-After you stop a recording, Google Gemini transcribes it, translates it to English, labels speakers, and writes a summary, decisions and action items. You get it in the app (Meeting → View transcript) and as a Google Doc in the Drive folder **TaskPulse Transcripts**.
+After you stop a recording, Google Gemini transcribes it, translates it to English, labels speakers, and writes a summary, decisions and action items. You get it in the app (Meeting → View transcript) and as a Google Doc in the Drive folder **TactNote Transcripts**.
 
 **One-time setup (admin):**
 1. Go to **aistudio.google.com** with your personal Google account → **Get API key** → **Create API key** → copy it (starts with `AIza`).
@@ -98,7 +98,7 @@ After you stop a recording, Google Gemini transcribes it, translates it to Engli
 | Alarms (APK) | Daily at each open task's reminder time until it's completed · Deadline alert *N* days before and on the day · daily summary alarm. Tapping an alarm opens that task. Alarms are rescheduled on every change/sync. |
 | Alarms (laptop) | Pop-up only while the page is open. Optional 9 AM email digest. |
 | Time tracking | ▶ timer on each task card **and** ⏱ manual minutes. Both go to **TimeLog** with source = timer / manual / meeting. |
-| Meeting recording | Meeting tab → pick a task or type a title → record → stop. Time logs automatically; audio uploads to Drive folder *TaskPulse Recordings*, link in **Recordings** sheet. |
+| Meeting recording | Meeting tab → pick a task or type a title → record → stop. Time logs automatically; audio uploads to Drive folder *TactNote Recordings*, link in **Recordings** sheet. |
 | Analysis | Time by category, by people, top tasks, 14-day trend, weekday, on-time %, open-task ageing, capture source. Periods: 7d / 30d / month / FY / all. |
 | Done log for management | Date range → day-wise completed + worked-on tasks with time → **Export CSV** or **Print / PDF** |
 | Offline | Changes are saved on the device and queued; they sync when you're back online. Recordings wait on the device until uploaded. |

@@ -1,6 +1,6 @@
 {
   "appId": "com.ajmeroli.taskpulse",
-  "appName": "TaskPulse",
+  "appName": "TactNote",
   "webDir": "docs",
   "android": { "allowMixedContent": false },
   "plugins": {
