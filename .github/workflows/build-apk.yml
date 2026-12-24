@@ -18,6 +18,15 @@ jobs:
         run: npm install
       - name: Create Android project
         run: npx cap add android
+      - name: Add Meeting mode (call screening, native code)
+        run: |
+          D=android/app/src/main/java/com/ajmeroli/taskpulse
+          mkdir -p "$D"
+          cp android-native/*.java "$D/"
+          M=android/app/src/main/AndroidManifest.xml
+          SVC='        <service android:name=".TactCallScreeningService" android:permission="android.permission.BIND_SCREENING_SERVICE" android:exported="true">\n            <intent-filter>\n                <action android:name="android.telecom.CallScreeningService" />\n            </intent-filter>\n        </service>'
+          sed -i "s#</application>#${SVC}\n    </application>#" "$M"
+          grep -n "CallScreeningService" "$M"
       - name: App icon and splash (from assets folder)
         run: npx capacitor-assets generate --android --iconBackgroundColor '#160c07' --iconBackgroundColorDark '#160c07' --splashBackgroundColor '#160c07' --splashBackgroundColorDark '#160c07'
       - name: Add permissions (mic, alarms, notifications)
