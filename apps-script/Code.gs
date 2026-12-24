@@ -115,6 +115,8 @@ function doPost(e) {
       switch (req.action) {
         case 'bootstrap':      out = bootstrap(me); break;
         case 'batch':          out = (d.ops || []).map(function (op) { return runOp(me, op); }); break;
+        case 'sync':           (d.ops || []).forEach(function (op) { runOp(me, op); }); out = bootstrap(me); break;   // save + refresh in one trip
+        case 'deleteMeeting':  out = deleteMeeting(me, d); break;
         case 'uploadRec':      out = uploadRec(me, d); break;
         case 'changePassword': out = changePassword(me, d); break;
         case 'listUsers':      admin(me); out = listUsers(); break;
@@ -238,7 +240,7 @@ function bootstrap(me) {
     tasks: mine('Tasks', me),
     timelog: mine('TimeLog', me),
     recordings: mine('Recordings', me),
-    statuslog: mine('StatusLog', me).slice(-2000),
+    statuslog: mine('StatusLog', me).slice(-500),
     people: mine('People', me).filter(function (r) { return r.Active !== 'N'; }).map(function (r) { return r.Name; }),
     categories: mine('Categories', me).filter(function (r) { return r.Active !== 'N'; }).map(function (r) { return r.Name; }),
     me: { Username: me.user, Name: me.name, Role: me.role },
@@ -432,6 +434,27 @@ function finalizeGroup(rows) {
   var folder = DriveApp.getFolderById(PropertiesService.getScriptProperties().getProperty('TFOLDER_ID'));
   DriveApp.getFileById(doc.getId()).moveTo(folder);
   setRec(rows[0].RecID, { TStatus: 'Done', TFinalId: jf.getId(), TDocUrl: doc.getUrl(), TSummary: String(full.summary || '').slice(0, 1500) });
+}
+
+/** Delete part of a meeting. what = 'audio' | 'transcript' | 'all'. Never touches Tasks or TimeLog.
+    Files go to Google Drive trash (restorable there for 30 days). */
+function deleteMeeting(me, d) {
+  var what = d.what, group = d.Group;
+  if (['audio', 'transcript', 'all'].indexOf(what) < 0) throw new Error('Choose what to delete');
+  var rows = [];
+  readObjects('Recordings').forEach(function (r, i) { if (r.Owner === me.user && (r.Group === group || r.RecID === group)) rows.push({ r: r, row: i + 2 }); });
+  if (!rows.length) throw new Error('Meeting not found');
+  if (rows.some(function (x) { return /Queued|Processing|Joining/.test(x.r.TStatus); })) throw new Error('Transcription is still running for this meeting. Try again when it finishes.');
+  var idOf = function (url) { return (String(url || '').match(/[-\w]{25,}/) || [])[0]; };
+  var trash = function (id) { if (!id) return; try { DriveApp.getFileById(id).setTrashed(true); } catch (e) {} };
+  rows.forEach(function (x) {
+    if (what !== 'transcript') trash(idOf(x.r.FileUrl));
+    if (what !== 'audio') { trash(x.r.TJsonId); trash(x.r.TFinalId); trash(idOf(x.r.TDocUrl)); }
+  });
+  var sh = sheet('Recordings');
+  if (what === 'all') rows.map(function (x) { return x.row; }).sort(function (a, b) { return b - a; }).forEach(function (rw) { sh.deleteRow(rw); });
+  else rows.forEach(function (x) { setRec(x.r.RecID, what === 'audio' ? { FileUrl: '' } : { TStatus: '', TJsonId: '', TDocUrl: '', TSummary: '', TFinalId: '' }); });
+  return { deleted: rows.length, what: what };
 }
 
 function getTranscript(me, group) {

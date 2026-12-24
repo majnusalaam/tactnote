@@ -89,6 +89,32 @@ After you stop a recording, Google Gemini transcribes it, translates it to Engli
 
 **Accuracy:** good for clear speech, weaker with people talking over each other, heavy background noise or very fast code-mixed speech. Names, ₹ amounts and figures can come out wrong, so check them before sharing. Speakers are labelled "Speaker 1, 2…" unless someone is addressed by name, and labels can change between 8-minute parts.
 
+## Meeting mode: calls diverted while recording (Android)
+While a meeting is being recorded, TactNote declines incoming calls and your network forwards them to the number you choose. VIP numbers still ring. Afterwards you see who called, with Call back buttons.
+
+**One-time setup (Settings → Meeting mode · calls):**
+1. Type the forward-to number → **Set up** → the dialer opens with `**67*number#` → tap **Call**. This is your operator's "forward when busy". To remove it later, tap **Remove forwarding** (`##67#`).
+2. **Allow call screening** → choose **TactNote** → **Set as default**. Your normal dialer and caller-ID app still work.
+3. Add VIP numbers (family, MD) that should always ring.
+
+**Notes:**
+- Needs Android 10 or newer.
+- Outside recordings, calls you decline yourself are also forwarded (that's how "forward when busy" works).
+- If the app is closed or crashes during a meeting, Meeting mode switches off by itself within 20 minutes.
+- Your operator may charge for forwarded calls depending on your plan.
+- If a call or another app takes the microphone, the recording pauses and continues by itself in a new part. The transcript joins the parts as usual.
+
+## Deleting meeting data
+Meeting tab → on any meeting, **🗑 Delete…** → choose:
+- **Recording (audio) only:** deletes the audio from Drive. The transcript stays.
+- **Transcript only:** deletes the transcript, summary and Google Doc. The audio stays, so you can transcribe again.
+- **Entire meeting:** removes it from the list, with its audio, transcript and Doc.
+
+Tasks, action-item tasks and time logged are **never** touched; delete those from the task board. Files go to Google Drive's trash (restorable for 30 days). Deleting is blocked while a transcription is still running.
+
+## Themes
+Settings → **Theme:** Leather or Glassy, each with Dark/Light mode (also the switch at the top right) and its own colour choices.
+
 ## How it works
 
 | Need | How |

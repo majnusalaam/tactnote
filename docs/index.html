@@ -342,92 +342,109 @@ body.locked #login,#login.out{display:grid}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 
 /* =================== LEATHER THEME (dark default · body.light = tan leather) =================== */
-:root{--grain:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='220' height='220'><filter id='f'><feTurbulence type='fractalNoise' baseFrequency='.55' numOctaves='3' seed='7' stitchTiles='stitch' result='t'/><feDiffuseLighting in='t' lighting-color='%23fff' surfaceScale='2.2'><feDistantLight azimuth='225' elevation='52'/></feDiffuseLighting></filter><rect width='100%25' height='100%25' filter='url(%23f)'/></svg>");--fine:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='140' height='140'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='1.4' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .5 0'/></filter><rect width='100%25' height='100%25' filter='url(%23n)'/></svg>");
+body.th-leather{--grain:url(tex-grain.png);--fine:url(tex-fine.png);
   --txt:#f3e6d3;--mute:rgba(232,214,190,.64);--acc:#d39a4e;--acc2:#ecc57f;--line:rgba(232,196,140,.24);
   --lb1:#3b2416;--lb2:#160c07;--g1:#c8873e;
   --panel:#3a2417;--panel2:#2a190f;--stitch:rgba(236,197,127,.5);--ink:#2a170b;--field:rgba(0,0,0,.26);--hl:rgba(255,226,180,.1)}
-body.light{--txt:#3a2314;--mute:rgba(70,42,22,.66);--acc:#9a5a22;--acc2:#c3823b;--line:rgba(110,66,30,.26);
+body.th-leather.light{--txt:#3a2314;--mute:rgba(70,42,22,.66);--acc:#9a5a22;--acc2:#c3823b;--line:rgba(110,66,30,.26);
   --panel:#f1dfc3;--panel2:#e2c7a0;--stitch:rgba(120,70,28,.5);--ink:#fff8ee;--field:rgba(255,255,255,.55);--hl:rgba(255,255,255,.45)}
-html,body{background:var(--lb2);color:var(--txt);transition:background-color .5s,color .5s}
-#bg{background:var(--fine),var(--grain),radial-gradient(ellipse 120% 90% at 50% 25%,var(--lb1),var(--lb2) 80%);background-blend-mode:normal,soft-light,normal;background-size:140px,220px,cover}
-body.light #bg{background:var(--fine),var(--grain),radial-gradient(ellipse 120% 90% at 50% 20%,#ecd5b2,#b98a5c 85%);background-blend-mode:normal,soft-light,normal;background-size:140px,220px,cover}
-.blob{mix-blend-mode:soft-light;opacity:.35;filter:blur(90px)}
-.b1,.b2,.b3{background:var(--g1)}.b2{opacity:.22}.b3{background:#ffe2b0;opacity:.15}
-body.light .blob{opacity:.25}
-#bgShade{background:radial-gradient(ellipse at 50% 40%,transparent 40%,rgba(0,0,0,.45))}
-body.light #bgShade{background:radial-gradient(ellipse at 50% 40%,transparent 45%,rgba(80,40,10,.25))}
+body.th-leather{background:var(--lb2);color:var(--txt);transition:background-color .5s,color .5s}
+body.th-leather #bg{background:var(--fine),var(--grain),radial-gradient(ellipse 120% 90% at 50% 25%,var(--lb1),var(--lb2) 80%);background-blend-mode:normal,soft-light,normal;background-size:140px,220px,cover}
+body.th-leather.light #bg{background:var(--fine),var(--grain),radial-gradient(ellipse 120% 90% at 50% 20%,#ecd5b2,#b98a5c 85%);background-blend-mode:normal,soft-light,normal;background-size:140px,220px,cover}
+body.th-leather .blob{mix-blend-mode:soft-light;opacity:.35;filter:blur(90px)}
+body.th-leather .b1,
+body.th-leather .b2,
+body.th-leather .b3{background:var(--g1)}body.th-leather .b2{opacity:.22}body.th-leather .b3{background:#ffe2b0;opacity:.15}
+body.th-leather.light .blob{opacity:.25}
+body.th-leather #bgShade{background:radial-gradient(ellipse at 50% 40%,transparent 40%,rgba(0,0,0,.45))}
+body.th-leather.light #bgShade{background:radial-gradient(ellipse at 50% 40%,transparent 45%,rgba(80,40,10,.25))}
 /* leather panel + saddle stitching */
-.glass{background:linear-gradient(165deg,var(--hl),transparent 45%),var(--fine),var(--grain),linear-gradient(160deg,var(--panel),var(--panel2));
+body.th-leather .glass{background:linear-gradient(165deg,var(--hl),transparent 45%),var(--fine),var(--grain),linear-gradient(160deg,var(--panel),var(--panel2));
   background-blend-mode:normal,normal,soft-light,normal;background-size:auto,140px,220px,auto;
   border:1px solid rgba(0,0,0,.45);outline:1.6px dashed var(--stitch);outline-offset:-7px;
   box-shadow:0 12px 32px rgba(0,0,0,.42),0 2px 0 rgba(0,0,0,.25),inset 0 1px 0 rgba(255,230,190,.14),inset 0 -3px 8px rgba(0,0,0,.3);
   backdrop-filter:none;-webkit-backdrop-filter:none;transition:background .5s,box-shadow .5s}
-body.light .glass{border-color:rgba(90,50,20,.35);box-shadow:0 10px 26px rgba(70,35,10,.25),inset 0 1px 0 rgba(255,255,255,.6),inset 0 -3px 8px rgba(90,50,20,.15)}
-.card{outline-offset:-6px}.card::before{width:5px;opacity:.9}
-.kpi{outline-offset:-6px}
-nav.glass{outline-offset:-6px;border-radius:26px}
-nav button.on{background:linear-gradient(180deg,rgba(236,197,127,.32),rgba(211,154,78,.16));color:var(--txt);box-shadow:inset 0 1px 0 rgba(255,230,190,.3),inset 0 -2px 4px rgba(0,0,0,.25)}
-nav button{color:var(--mute)}
-header h1{text-shadow:0 1px 0 rgba(0,0,0,.45),0 -1px 0 rgba(255,230,190,.08)}
-body.light header h1{text-shadow:0 1px 0 rgba(255,255,255,.6)}
-.logo{background:conic-gradient(from 210deg,#7a4a22,#ecc57f,#b9803c,#7a4a22);box-shadow:0 4px 14px rgba(0,0,0,.45),inset 0 1px 1px rgba(255,240,210,.6)}
-.logo span{color:var(--ink);text-shadow:none}
-body.light .logo span{color:#3a2314}
+body.th-leather.light .glass{border-color:rgba(90,50,20,.35);box-shadow:0 10px 26px rgba(70,35,10,.25),inset 0 1px 0 rgba(255,255,255,.6),inset 0 -3px 8px rgba(90,50,20,.15)}
+body.th-leather .card{outline-offset:-6px}body.th-leather .card::before{width:5px;opacity:.9}
+body.th-leather .kpi{outline-offset:-6px}
+body.th-leather nav.glass{outline-offset:-6px;border-radius:26px}
+body.th-leather nav button.on{background:linear-gradient(180deg,rgba(236,197,127,.32),rgba(211,154,78,.16));color:var(--txt);box-shadow:inset 0 1px 0 rgba(255,230,190,.3),inset 0 -2px 4px rgba(0,0,0,.25)}
+body.th-leather nav button{color:var(--mute)}
+body.th-leather header h1{text-shadow:0 1px 0 rgba(0,0,0,.45),0 -1px 0 rgba(255,230,190,.08)}
+body.th-leather.light header h1{text-shadow:0 1px 0 rgba(255,255,255,.6)}
+body.th-leather .logo{background:conic-gradient(from 210deg,#7a4a22,#ecc57f,#b9803c,#7a4a22);box-shadow:0 4px 14px rgba(0,0,0,.45),inset 0 1px 1px rgba(255,240,210,.6)}
+body.th-leather .logo span{color:var(--ink);text-shadow:none}
+body.th-leather.light .logo span{color:#3a2314}
 /* brass buttons, debossed fields */
-.btn.pri,.fab{background:linear-gradient(180deg,#f0c983,#c58a42 55%,#a86d2e);color:#2a170b;box-shadow:0 3px 0 #6e4317,0 6px 14px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,245,220,.7)}
-.btn.pri:active{transform:translateY(2px);box-shadow:0 1px 0 #6e4317,inset 0 1px 0 rgba(255,245,220,.6)}
-.fab{border-radius:50%;outline:1.6px dashed rgba(70,40,12,.45);outline-offset:-6px}.fab svg{color:#2a170b}
-.btn.gh{background:rgba(0,0,0,.18);border:1px solid var(--line);box-shadow:inset 0 1px 0 rgba(255,230,190,.08)}
-body.light .btn.gh{background:rgba(255,255,255,.35)}
-.btn.dg{background:rgba(160,40,30,.22);color:#ffb8a8;border-color:rgba(200,80,60,.45)}
-body.light .btn.dg{color:#8a2216;background:rgba(200,80,60,.12)}
-.in,.search,select.pill{background:var(--field);border:1px solid rgba(0,0,0,.35);box-shadow:inset 0 2px 5px rgba(0,0,0,.35),0 1px 0 rgba(255,230,190,.08);color:var(--txt)}
-body.light .in,body.light .search,body.light select.pill{border-color:rgba(110,66,30,.3);box-shadow:inset 0 2px 4px rgba(90,50,20,.18),0 1px 0 rgba(255,255,255,.6)}
-.search::placeholder,.in::placeholder{color:var(--mute)}
-.chip{background:rgba(0,0,0,.2);border-color:var(--line);backdrop-filter:none;-webkit-backdrop-filter:none}
-body.light .chip{background:rgba(255,255,255,.35)}
-.chip.on{background:linear-gradient(180deg,#f0c983,#c58a42);color:#2a170b;border-color:#8a5a26;box-shadow:inset 0 1px 0 rgba(255,245,220,.7)}
-.pchip.on{background:linear-gradient(180deg,#f0c983,#c58a42);border-color:#8a5a26;color:#2a170b}
-.seg{background:var(--field)}.seg button.on{background:linear-gradient(180deg,#f0c983,#c58a42);color:#2a170b}
-.tag{background:rgba(0,0,0,.22);color:var(--mute)}.tag.dl{color:var(--txt)}
-body.light .tag{background:rgba(110,66,30,.1)}
-body.light .tag.od{color:#9b1c2c;background:rgba(200,60,70,.14)}body.light .tag.soon{color:#8a5200;background:rgba(220,150,40,.18)}
-body.light .tag.pr-High{color:#9b1c2c}body.light .tag.pr-Low{color:#0f6e57}
-.ib{background:rgba(0,0,0,.2);border-color:var(--line)}body.light .ib{background:rgba(255,255,255,.4)}
-.sync{background:rgba(0,0,0,.22);border-color:var(--line);backdrop-filter:none;-webkit-backdrop-filter:none}
-body.light .sync{background:rgba(255,255,255,.4)}
-.av{border-color:var(--panel2)}
-.bar .tr{background:rgba(0,0,0,.25);box-shadow:inset 0 1px 3px rgba(0,0,0,.4)}
-body.light .bar .tr{background:rgba(110,66,30,.12)}
-.bar .fl{background:linear-gradient(90deg,var(--c1,#b9803c),var(--c2,#ecc57f))}
-.col .cb{background:linear-gradient(180deg,#ecc57f,#a86d2e)}
-.ring{background:conic-gradient(#d39a4e calc(var(--p)*1%),rgba(0,0,0,.22) 0)}.ring div{background:var(--panel2)}
-.insight{background:rgba(211,154,78,.14);border-color:rgba(236,197,127,.35)}
-.sheet.glass{background:linear-gradient(165deg,var(--hl),transparent 45%),var(--fine),var(--grain),linear-gradient(160deg,var(--panel),var(--panel2));background-blend-mode:normal,normal,soft-light,normal;background-size:auto,140px,220px,auto}
-#toast{color:var(--txt)}
-.li,.recitem,.mtg,.urow,.awrow,.day .li{border-color:var(--line)}
-.empty{color:var(--mute)}
-select.pill option,select.in option{color:#2a170b;background:#f1dfc3}
-#luser{color:var(--txt)}#ldots i{background:var(--acc2);box-shadow:0 0 8px rgba(236,197,127,.8)}
-.uline{background:var(--line)}.uline::after{background:linear-gradient(90deg,#b9803c,#ecc57f)}
-#lpath{stroke:var(--line)}
-#welcome{background:var(--fine),radial-gradient(ellipse at 50% 40%,var(--lb1),var(--lb2) 90%)}
-body.light #welcome{background:var(--fine),radial-gradient(ellipse at 50% 40%,#f3e2c6,#c79e70 95%)}
-.wname .l{background:linear-gradient(135deg,#fff3dc,#ecc57f 50%,#c58a42);-webkit-background-clip:text;background-clip:text;color:transparent}
-body.light .wname .l{background:linear-gradient(135deg,#6e3d14,#a86d2e 50%,#3a2314);-webkit-background-clip:text;background-clip:text}
-.wchip{color:var(--txt)}
-.tog input:checked+span{background:linear-gradient(180deg,#f0c983,#c58a42)}
-.warnline{color:var(--txt)}
-body.light .tst.run{color:#3d4f9a}body.light .tst.ok{color:#156b3a}body.light .tst.bad{color:#9b1c2c}body.light .tst.up{color:#8a5200}
-body.light .timer.live{color:#9b1c2c}
-body.light .lmsg{color:#9b1c2c}
-body.light .mtg .ln a,body.light .mtg .ln button{background:rgba(255,255,255,.4)}
-.mtg .ln .go{background:linear-gradient(180deg,#f0c983,#c58a42);color:#2a170b}
-.recbtn{background:radial-gradient(circle at 35% 30%,#e8775f,#9b2e1d 70%);box-shadow:0 6px 0 #5e1a0f,0 14px 30px rgba(0,0,0,.45),inset 0 2px 2px rgba(255,210,190,.5);outline:2px dashed rgba(255,220,200,.45);outline-offset:-10px}
+body.th-leather .btn.pri,
+body.th-leather .fab{background:linear-gradient(180deg,#f0c983,#c58a42 55%,#a86d2e);color:#2a170b;box-shadow:0 3px 0 #6e4317,0 6px 14px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,245,220,.7)}
+body.th-leather .btn.pri:active{transform:translateY(2px);box-shadow:0 1px 0 #6e4317,inset 0 1px 0 rgba(255,245,220,.6)}
+body.th-leather .fab{border-radius:50%;outline:1.6px dashed rgba(70,40,12,.45);outline-offset:-6px}body.th-leather .fab svg{color:#2a170b}
+body.th-leather .btn.gh{background:rgba(0,0,0,.18);border:1px solid var(--line);box-shadow:inset 0 1px 0 rgba(255,230,190,.08)}
+body.th-leather.light .btn.gh{background:rgba(255,255,255,.35)}
+body.th-leather .btn.dg{background:rgba(160,40,30,.22);color:#ffb8a8;border-color:rgba(200,80,60,.45)}
+body.th-leather.light .btn.dg{color:#8a2216;background:rgba(200,80,60,.12)}
+body.th-leather .in,
+body.th-leather .search,
+body.th-leather select.pill{background:var(--field);border:1px solid rgba(0,0,0,.35);box-shadow:inset 0 2px 5px rgba(0,0,0,.35),0 1px 0 rgba(255,230,190,.08);color:var(--txt)}
+body.th-leather.light .in,
+body.th-leather.light .search,
+body.th-leather.light select.pill{border-color:rgba(110,66,30,.3);box-shadow:inset 0 2px 4px rgba(90,50,20,.18),0 1px 0 rgba(255,255,255,.6)}
+body.th-leather .search::placeholder,
+body.th-leather .in::placeholder{color:var(--mute)}
+body.th-leather .chip{background:rgba(0,0,0,.2);border-color:var(--line);backdrop-filter:none;-webkit-backdrop-filter:none}
+body.th-leather.light .chip{background:rgba(255,255,255,.35)}
+body.th-leather .chip.on{background:linear-gradient(180deg,#f0c983,#c58a42);color:#2a170b;border-color:#8a5a26;box-shadow:inset 0 1px 0 rgba(255,245,220,.7)}
+body.th-leather .pchip.on{background:linear-gradient(180deg,#f0c983,#c58a42);border-color:#8a5a26;color:#2a170b}
+body.th-leather .seg{background:var(--field)}body.th-leather .seg button.on{background:linear-gradient(180deg,#f0c983,#c58a42);color:#2a170b}
+body.th-leather .tag{background:rgba(0,0,0,.22);color:var(--mute)}body.th-leather .tag.dl{color:var(--txt)}
+body.th-leather.light .tag{background:rgba(110,66,30,.1)}
+body.th-leather.light .tag.od{color:#9b1c2c;background:rgba(200,60,70,.14)}body.th-leather.light .tag.soon{color:#8a5200;background:rgba(220,150,40,.18)}
+body.th-leather.light .tag.pr-High{color:#9b1c2c}body.th-leather.light .tag.pr-Low{color:#0f6e57}
+body.th-leather .ib{background:rgba(0,0,0,.2);border-color:var(--line)}body.th-leather.light .ib{background:rgba(255,255,255,.4)}
+body.th-leather .sync{background:rgba(0,0,0,.22);border-color:var(--line);backdrop-filter:none;-webkit-backdrop-filter:none}
+body.th-leather.light .sync{background:rgba(255,255,255,.4)}
+body.th-leather .av{border-color:var(--panel2)}
+body.th-leather .bar .tr{background:rgba(0,0,0,.25);box-shadow:inset 0 1px 3px rgba(0,0,0,.4)}
+body.th-leather.light .bar .tr{background:rgba(110,66,30,.12)}
+body.th-leather .bar .fl{background:linear-gradient(90deg,var(--c1,#b9803c),var(--c2,#ecc57f))}
+body.th-leather .col .cb{background:linear-gradient(180deg,#ecc57f,#a86d2e)}
+body.th-leather .ring{background:conic-gradient(#d39a4e calc(var(--p)*1%),rgba(0,0,0,.22) 0)}body.th-leather .ring div{background:var(--panel2)}
+body.th-leather .insight{background:rgba(211,154,78,.14);border-color:rgba(236,197,127,.35)}
+body.th-leather .sheet.glass{background:linear-gradient(165deg,var(--hl),transparent 45%),var(--fine),var(--grain),linear-gradient(160deg,var(--panel),var(--panel2));background-blend-mode:normal,normal,soft-light,normal;background-size:auto,140px,220px,auto}
+body.th-leather #toast{color:var(--txt)}
+body.th-leather .li,
+body.th-leather .recitem,
+body.th-leather .mtg,
+body.th-leather .urow,
+body.th-leather .awrow,
+body.th-leather .day .li{border-color:var(--line)}
+body.th-leather .empty{color:var(--mute)}
+body.th-leather select.pill option,
+body.th-leather select.in option{color:#2a170b;background:#f1dfc3}
+body.th-leather #luser{color:var(--txt)}body.th-leather #ldots i{background:var(--acc2);box-shadow:0 0 8px rgba(236,197,127,.8)}
+body.th-leather .uline{background:var(--line)}body.th-leather .uline::after{background:linear-gradient(90deg,#b9803c,#ecc57f)}
+body.th-leather #lpath{stroke:var(--line)}
+body.th-leather #welcome{background:var(--fine),radial-gradient(ellipse at 50% 40%,var(--lb1),var(--lb2) 90%)}
+body.th-leather.light #welcome{background:var(--fine),radial-gradient(ellipse at 50% 40%,#f3e2c6,#c79e70 95%)}
+body.th-leather .wname .l{background:linear-gradient(135deg,#fff3dc,#ecc57f 50%,#c58a42);-webkit-background-clip:text;background-clip:text;color:transparent}
+body.th-leather.light .wname .l{background:linear-gradient(135deg,#6e3d14,#a86d2e 50%,#3a2314);-webkit-background-clip:text;background-clip:text}
+body.th-leather .wchip{color:var(--txt)}
+body.th-leather .tog input:checked+span{background:linear-gradient(180deg,#f0c983,#c58a42)}
+body.th-leather .warnline{color:var(--txt)}
+body.th-leather.light .tst.run{color:#3d4f9a}body.th-leather.light .tst.ok{color:#156b3a}body.th-leather.light .tst.bad{color:#9b1c2c}body.th-leather.light .tst.up{color:#8a5200}
+body.th-leather.light .timer.live{color:#9b1c2c}
+body.th-leather.light .lmsg{color:#9b1c2c}
+body.th-leather.light .mtg .ln a,
+body.th-leather.light .mtg .ln button{background:rgba(255,255,255,.4)}
+body.th-leather .mtg .ln .go{background:linear-gradient(180deg,#f0c983,#c58a42);color:#2a170b}
+body.th-leather .recbtn{background:radial-gradient(circle at 35% 30%,#e8775f,#9b2e1d 70%);box-shadow:0 6px 0 #5e1a0f,0 14px 30px rgba(0,0,0,.45),inset 0 2px 2px rgba(255,210,190,.5);outline:2px dashed rgba(255,220,200,.45);outline-offset:-10px}
 /* ---------- light/dark switch (header, right) ---------- */
 .thm{position:relative;width:62px;height:32px;border-radius:99px;border:1px solid rgba(0,0,0,.45);cursor:pointer;flex:none;padding:0;
-  background:var(--fine),linear-gradient(180deg,#24150c,#3d2617);box-shadow:inset 0 2px 6px rgba(0,0,0,.55),0 1px 0 rgba(255,230,190,.1);transition:background .5s}
-body.light .thm{background:var(--fine),linear-gradient(180deg,#d8b58a,#f0dcbd);border-color:rgba(110,66,30,.4);box-shadow:inset 0 2px 5px rgba(90,50,20,.3),0 1px 0 rgba(255,255,255,.6)}
+  background:linear-gradient(180deg,#1b2140,#2e3870);box-shadow:inset 0 2px 6px rgba(0,0,0,.55),0 1px 0 rgba(255,230,190,.1);transition:background .5s}
+body.th-leather .thm{background:var(--fine),linear-gradient(180deg,#24150c,#3d2617)}
+body.th-glass.light .thm{background:linear-gradient(180deg,#d9e1ff,#f6f8ff);border-color:rgba(28,35,90,.22);box-shadow:inset 0 2px 5px rgba(28,35,90,.18)}
+body.th-leather.light .thm{background:var(--fine),linear-gradient(180deg,#d8b58a,#f0dcbd);border-color:rgba(110,66,30,.4);box-shadow:inset 0 2px 5px rgba(90,50,20,.3),0 1px 0 rgba(255,255,255,.6)}
 .thm .kn{position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;display:grid;place-items:center;font-size:13px;
   background:radial-gradient(circle at 35% 30%,#fff1d4,#c9c3d8 60%,#8d86a6);box-shadow:0 2px 5px rgba(0,0,0,.5);transition:transform .55s cubic-bezier(.4,1.6,.4,1),background .5s}
 body.light .thm .kn{transform:translateX(30px) rotate(360deg);background:radial-gradient(circle at 35% 30%,#fff7c2,#ffcf4a 55%,#e8962a);box-shadow:0 0 12px rgba(255,190,60,.8),0 2px 5px rgba(120,60,10,.4)}
@@ -446,8 +463,8 @@ body.light .backb{background:rgba(255,255,255,.45)}
 .trbar .tt2{font-weight:650;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:14px;opacity:.85}
 
 body.light .trx .tl b{filter:brightness(.5) saturate(1.6)}
-body.light .warnline{background:rgba(220,150,40,.14);border-color:rgba(160,100,30,.35)}
-body.light .insight{background:rgba(160,100,30,.1)}
+body.th-leather.light .warnline{background:rgba(220,150,40,.14);border-color:rgba(160,100,30,.35)}
+body.th-leather.light .insight{background:rgba(160,100,30,.1)}
 header .sub{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 @media(max-width:440px){header{gap:9px;padding-left:14px;padding-right:14px}header h1{font-size:17px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#syncTxt{display:none}.sync{padding:9px}.logo{width:32px;height:32px}}
 
@@ -457,9 +474,72 @@ header .sub{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .logo img{width:100%;height:100%;display:block}
 .lcard .logo{border-radius:18px;animation:logoIn 1s cubic-bezier(.3,1.5,.5,1) both!important}
 @keyframes logoIn{from{transform:scale(.4) rotate(-20deg);opacity:0}}
+
+/* lighter background lights: soft gradients instead of live blur + blend (much cheaper on phones) */
+.blob{filter:none!important;mix-blend-mode:normal!important;will-change:transform}
+body.th-leather .blob{background:radial-gradient(circle,var(--g1) 0,transparent 62%)!important;opacity:.22!important}
+body.th-leather .b3{background:radial-gradient(circle,#ffe2b0 0,transparent 62%)!important;opacity:.1!important}
+body.th-leather.light .blob{opacity:.16!important}
+.card.seen,.kpi.seen{animation:none!important}
+
+.delsel{appearance:none;-webkit-appearance:none;font-size:12px;padding:5px 10px;border-radius:99px;border:1px solid rgba(200,80,60,.45);background:rgba(160,40,30,.18);color:#ffb8a8;cursor:pointer;margin-left:auto;outline:none}
+body.light .delsel{color:#8a2216;background:rgba(200,80,60,.1)}
+.delsel option{color:#2a170b;background:#f1dfc3}
+
+/* =================== GLASSY THEME (body.th-glass · dark default, .light = frosted white) =================== */
+body.th-glass{--panel:rgba(28,34,66,.92);--panel2:rgba(18,23,48,.95);--stitch:rgba(255,255,255,.2);--grain:none;--fine:none;--field:rgba(255,255,255,.08)}
+body.th-glass .b1{background:radial-gradient(circle,var(--g1) 0,transparent 62%)!important}
+body.th-glass .b2{background:radial-gradient(circle,var(--g2) 0,transparent 62%)!important}
+body.th-glass .b3{background:radial-gradient(circle,var(--g3) 0,transparent 62%)!important}
+body.th-glass .blob{opacity:.6}
+body.th-glass.hasImg .blob{opacity:.18}
+body.th-glass .trbar{background:rgba(22,28,52,.96);border-bottom:1px solid var(--line)}
+body.th-glass.light{--txt:#1b2240;--mute:rgba(27,34,64,.62);--glass:rgba(255,255,255,.58);--line:rgba(27,34,90,.14);--acc:#4f63ff;--acc2:#0fb39a;
+  --panel:rgba(255,255,255,.95);--panel2:rgba(240,243,255,.97);--stitch:rgba(27,34,90,.16);--field:rgba(255,255,255,.7)}
+body.th-glass.light{background:#eef1fb;color:var(--txt)}
+body.th-glass.light #bg{background:#eef1fb}
+body.th-glass.light .blob{opacity:.5}
+body.th-glass.light #bgShade{background:linear-gradient(180deg,rgba(255,255,255,.15),rgba(255,255,255,.4))}
+body.th-glass.light .glass{box-shadow:0 10px 30px rgba(40,50,110,.12),inset 0 1px 0 rgba(255,255,255,.9);border-color:rgba(255,255,255,.75)}
+body.th-glass.light .sheet{background:rgba(255,255,255,.9)}
+body.th-glass.light .trbar{background:rgba(255,255,255,.97)}
+body.th-glass.light .tag{background:rgba(27,34,90,.07);color:var(--mute)}
+body.th-glass.light .tag.dl{color:var(--txt)}
+body.th-glass.light .tag.od{color:#b4162e;background:rgba(255,107,129,.16)}body.th-glass.light .tag.soon{color:#8a5200;background:rgba(255,181,71,.2)}
+body.th-glass.light .tag.pr-High{color:#b4162e}body.th-glass.light .tag.pr-Low{color:#0f6e57}
+body.th-glass.light .ib,body.th-glass.light .btn.gh,body.th-glass.light .chip,body.th-glass.light .sync,body.th-glass.light .backb,body.th-glass.light .mtg .ln a,body.th-glass.light .mtg .ln button{background:rgba(255,255,255,.65)}
+body.th-glass.light .chip.on{background:#1b2240;color:#fff;border-color:#1b2240}
+body.th-glass.light .in,body.th-glass.light .search,body.th-glass.light select.pill{background:rgba(255,255,255,.7);color:var(--txt)}
+body.th-glass.light nav button.on{color:#1b2240;background:linear-gradient(135deg,rgba(79,99,255,.22),rgba(15,179,154,.16))}
+body.th-glass.light .seg{background:rgba(27,34,90,.06)}body.th-glass.light .seg button.on{background:#1b2240;color:#fff}
+body.th-glass.light .bar .tr{background:rgba(27,34,90,.08)}body.th-glass.light .ring{background:conic-gradient(var(--ok) calc(var(--p)*1%),rgba(27,34,90,.08) 0)}body.th-glass.light .ring div{background:#fff}
+body.th-glass.light .insight{background:rgba(79,99,255,.08);border-color:rgba(79,99,255,.25)}
+body.th-glass.light .warnline{background:rgba(255,181,71,.15);border-color:rgba(200,130,30,.35);color:var(--txt)}
+body.th-glass.light .av{border-color:#fff}
+body.th-glass.light #luser{color:var(--txt)}body.th-glass.light #ldots i{background:#4f63ff;box-shadow:0 0 8px rgba(79,99,255,.6)}
+body.th-glass.light .uline,body.th-glass.light #lpath{background:rgba(27,34,90,.15);stroke:rgba(27,34,90,.2)}
+body.th-glass.light #welcome{background:radial-gradient(ellipse at 50% 40%,#ffffff,#dfe5fb)}
+body.th-glass.light .wname .l{background:linear-gradient(135deg,#1b2240,#4f63ff 60%,#0fb39a);-webkit-background-clip:text;background-clip:text}
+body.th-glass.light .wchip{color:var(--txt)}
+body.th-glass.light .tst.run{color:#3d4f9a}body.th-glass.light .tst.ok{color:#156b3a}body.th-glass.light .tst.bad{color:#9b1c2c}body.th-glass.light .tst.up{color:#8a5200}
+body.th-glass.light .timer.live,body.th-glass.light .lmsg{color:#b4162e}
+body.th-glass.light .trx .tl b{filter:brightness(.55) saturate(1.5)}
+body.th-glass.light .delsel{color:#a3241a;background:rgba(255,107,129,.1)}
+body.th-glass.light .btn.dg{color:#a3241a}
+body.th-glass.light .pchip{background:rgba(255,255,255,.6)}
+/* theme picker */
+.thg{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.thc{border:2px solid var(--line);border-radius:18px;padding:10px;background:rgba(0,0,0,.12);cursor:pointer;color:var(--txt);font-weight:650;display:flex;flex-direction:column;gap:8px;align-items:stretch;transition:.25s}
+.thc.on{border-color:var(--acc2);box-shadow:0 0 0 3px rgba(236,197,127,.18)}
+.thc .sw{height:74px;border-radius:12px;display:block}
+.thc .lea{background:url(tex-fine.png),url(tex-grain.png),linear-gradient(160deg,#5a3520,#2a170c);background-blend-mode:normal,soft-light,normal;background-size:140px,220px,cover;outline:1.5px dashed rgba(236,197,127,.55);outline-offset:-6px}
+.thc .gla{background:linear-gradient(135deg,rgba(255,255,255,.35),rgba(255,255,255,.08)),radial-gradient(circle at 25% 30%,#5b6cff,transparent 60%),radial-gradient(circle at 80% 70%,#18c8b0,transparent 60%),#0f1430;border:1px solid rgba(255,255,255,.35)}
+/* closed pop-up must never catch clicks (fixes nav needing a refresh on laptop) */
+.sheet{visibility:hidden;pointer-events:none;transition-property:transform,opacity,visibility}
+.sheet.on{visibility:visible;pointer-events:auto}
 </style>
 </head>
-<body class="locked">
+<body class="locked th-leather">
 <div id="bg"><div class="blob b1"></div><div class="blob b2"></div><div class="blob b3"></div><div id="bgImg"></div><div id="bgShade"></div></div>
 
 <div id="app">
@@ -523,7 +603,13 @@ header .sub{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
     <!-- SETTINGS -->
     <section class="view" id="v-set">
       <div class="glass sec">
-        <h3>Background</h3>
+        <h3>Theme</h3>
+        <div class="thg"><button class="thc" data-th="leather"><span class="sw lea"></span>Leather</button><button class="thc" data-th="glass"><span class="sw gla"></span>Glassy</button></div>
+        <label class="f">Mode</label>
+        <div class="seg" id="modeSeg"><button data-m="dark">🌙 Dark</button><button data-m="light">☀️ Light</button></div>
+      </div>
+      <div class="glass sec">
+        <h3>Colour &amp; background</h3>
         <div class="bgs" id="bgs"></div>
         <input type="file" id="bgFile" accept="image/*" hidden>
         <div class="mini" style="margin-top:8px">Pick an image from your gallery. It's compressed and saved on this device.</div>
@@ -568,6 +654,19 @@ header .sub{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
         <div class="awrow"><div style="flex:1">While recording a meeting<div class="mini">Stops the phone/laptop from sleeping or locking, which would cut the recording</div></div><label class="tog"><input type="checkbox" id="awRec"><span></span></label></div>
         <div class="awrow"><div style="flex:1">While a task timer is running<div class="mini">Optional: the timer keeps counting even if the device sleeps. Turn on only if you want to watch it tick. Uses more battery.</div></div><label class="tog"><input type="checkbox" id="awTmr"><span></span></label></div>
         <div class="mini" id="awMsg" style="margin-top:6px"></div>
+      </div>
+      <div class="glass sec" id="mmSec" style="display:none">
+        <h3>Meeting mode · calls <small id="mmState"></small></h3>
+        <div class="mini">While you record a meeting, incoming calls are declined automatically and your mobile network forwards them to another number. VIP numbers still ring.</div>
+        <label class="f">1 · Forward calls to</label>
+        <div class="row"><input class="in" id="mmNum" type="tel" inputmode="tel" placeholder="e.g. 98xxxxxxxx"><button class="btn gh" id="mmFwd">Set up</button></div>
+        <div class="mini" style="margin-top:6px">Opens your dialer with <b>**67*number#</b> ("forward when busy"). Tap Call once. <a id="mmFwdOff" style="text-decoration:underline;cursor:pointer">Remove forwarding</a> (##67#)</div>
+        <label class="f">2 · Allow TactNote to screen calls</label>
+        <div class="row"><button class="btn pri" id="mmRole">Allow call screening</button><span class="mini" id="mmRoleSt"></span></div>
+        <div class="awrow" style="margin-top:8px"><div style="flex:1">Decline calls while recording<div class="mini">Switches off by itself within 20 min if the app closes or crashes</div></div><label class="tog"><input type="checkbox" id="mmOn"><span></span></label></div>
+        <label class="f">VIP numbers (always ring)</label>
+        <div class="row"><input class="in" id="mmVipIn" type="tel" inputmode="tel" placeholder="Add number"><button class="btn gh" id="mmVipAdd">Add</button></div>
+        <div class="mlist" id="mmVip"></div>
       </div>
       <div class="glass sec">
         <h3>Alarms</h3>
@@ -640,7 +739,7 @@ const STATUSES=['Open','In Progress','On Hold','Completed','Cancelled'];
 const PRI={High:'#ff6b81',Medium:'#7c9cff',Low:'#5ee6c7'};
 const DEF_CATS=['Planning & Analysis','MIS / Reports','Buyer Follow-up','Store Review','Director Ad-hoc','Meeting','Tools & Automation','Team / Interns','Personal'];
 /* ▼ Paste your Apps Script /exec URL here once, so nobody has to type it on the login screen */
-const API_URL='https://script.google.com/macros/s/AKfycbz63N3fYNAA2tZlB9oLA0-O18T6BYoL0nvDivXoQs7wFisnWM2CrBjcLUKFEVSAP5Te/exec';
+const API_URL='';
 const EMPTY=()=>({tasks:[],timelog:[],recordings:[],statuslog:[],people:[],categories:DEF_CATS.slice()});
 let SESSION=LS.get('tp_session',null);
 let CFG=Object.assign({apiUrl:'',digest:'09:00',lead:1,bg:'g1'},LS.get('tp_cfg',{}));
@@ -687,21 +786,31 @@ async function api(action,data){
 }
 function setSync(state,txt){$('#syncDot').className='dot '+state;$('#syncTxt').textContent=txt}
 function queue(action,data){if(!cloud()){saveAll();return}OUT.push({action,data});saveAll();flushSoon()}
-let fT;function flushSoon(){clearTimeout(fT);fT=setTimeout(sync,700)}
-let syncing=false;
+let fT;function flushSoon(){clearTimeout(fT);fT=setTimeout(()=>sync(false),700)}
+let syncing=false,syncAgain=false,lastFull=0,hasSyncAction=true;
+function applyBoot(b){
+  S.tasks=b.tasks;S.timelog=b.timelog;S.recordings=b.recordings;S.statuslog=b.statuslog;S.transcribeReady=!!b.transcribeReady;
+  if(b.people.length)S.people=b.people; if(b.categories.length)S.categories=b.categories; saveAll(); render(); scheduleAlarms(); if($('#welcome').classList.contains('on'))wlStats()}
+/* full=false → only save queued changes (fast). Anything else → save + refresh, in ONE trip to the sheet.
+   A full refresh also happens automatically if the last one is older than 2 minutes. */
 async function sync(full){
   if(!cloud()){setSync('local','No server');return}
-  if(syncing)return; syncing=true; setSync('busy','Syncing');
+  if(syncing){syncAgain=true;return} syncing=true; setSync('busy','Syncing');
   try{
-    if(OUT.length){const ops=OUT.slice();await api('batch',{ops});OUT.splice(0,ops.length);saveAll()}
-    if(full!==false){const b=await api('bootstrap');
-      if(!OUT.length){S.tasks=b.tasks;S.timelog=b.timelog;S.recordings=b.recordings;S.statuslog=b.statuslog;S.transcribeReady=!!b.transcribeReady;
-        if(b.people.length)S.people=b.people; if(b.categories.length)S.categories=b.categories; saveAll(); render(); scheduleAlarms(); if($('#welcome').classList.contains('on'))wlStats()}}
-    await retryRecs();
+    const needFull=full!==false||Date.now()-lastFull>120000, ops=OUT.slice();
+    if(needFull){
+      let b;
+      if(hasSyncAction){try{b=await api('sync',{ops})}catch(e){if(/Unknown action sync/.test(e.message)){hasSyncAction=false}else throw e}}
+      if(!hasSyncAction){if(ops.length)await api('batch',{ops});b=await api('bootstrap')}   // older Code.gs
+      OUT.splice(0,ops.length);saveAll();lastFull=Date.now();
+      if(!OUT.length)applyBoot(b);
+    }else if(ops.length){await api('batch',{ops});OUT.splice(0,ops.length);saveAll()}
     setSync('ok','Synced '+hm(new Date()));
   }catch(e){setSync('err',navigator.onLine?'Sync error':'Offline · '+OUT.length+' queued');console.warn(e)}
-  finally{syncing=false}
+  finally{syncing=false;if(syncAgain){syncAgain=false;setTimeout(()=>sync(false),300)}}
+  retryRecs();   // audio uploads run on their own and never hold up saving tasks
 }
+setInterval(()=>{if(SESSION&&!document.hidden&&!document.body.classList.contains('locked'))sync()},180000);
 $('#syncBtn').onclick=()=>sync();
 window.addEventListener('online',()=>sync());
 
@@ -740,11 +849,12 @@ function filtered(){const td=today(),q=$('#q').value.trim().toLowerCase();
   if(q)a=a.filter(t=>[t.Task,t.People,t.Category,t.Notes].join(' ').toLowerCase().includes(q));
   const pr={High:0,Medium:1,Low:2};
   return a.sort((x,y)=>(isOpen(y)-isOpen(x))||((x.Deadline||'9999')<(y.Deadline||'9999')?-1:(x.Deadline||'9999')>(y.Deadline||'9999')?1:0)||(pr[x.Priority]??1)-(pr[y.Priority]??1))}
+const SEEN=new Set();let kpiSeen=false;
 function renderTasks(){
   renderBanner();const s=stats();
   $('#kpis').innerHTML=[['open','Open',s.open,''],['overdue','Overdue',s.overdue,'bad'],['week','Due today',s.dueToday,'warn'],['done','Done today · '+fmtMin(s.minsToday),s.doneToday,'ok']]
-    .map(([f,l,v,c],i)=>`<div class="kpi glass ${c}" data-f="${f}" style="animation:cardIn .5s ${i*.06}s both"><b>${v}</b><small>${l}</small></div>`).join('');
-  $$('#kpis .kpi').forEach(k=>k.onclick=()=>{filter=k.dataset.f;render()});
+    .map(([f,l,v,c],i)=>`<div class="kpi glass ${c} ${kpiSeen?'seen':''}" data-f="${f}" style="animation:cardIn .5s ${i*.06}s both"><b>${v}</b><small>${l}</small></div>`).join('');
+  kpiSeen=true;$$('#kpis .kpi').forEach(k=>k.onclick=()=>{filter=k.dataset.f;render()});
   $('#filters').innerHTML=FILTERS.map(([k,l])=>`<div class="chip ${filter===k?'on':''}" data-k="${k}">${l}</div>`).join('');
   $$('#filters .chip').forEach(c=>c.onclick=()=>{filter=c.dataset.k;render()});
   const list=filtered(),td=today();
@@ -753,7 +863,8 @@ function renderTasks(){
     let dl='';if(t.Deadline){const d=daysBetween(td,t.Deadline);dl=!isOpen(t)?`<span class="tag">Due ${fmtD(t.Deadline)}</span>`:d<0?`<span class="tag od">Overdue ${-d}d</span>`:d===0?`<span class="tag soon">Due today</span>`:d<=2?`<span class="tag soon">Due in ${d}d</span>`:`<span class="tag dl">Due ${fmtD(t.Deadline)}</span>`}
     const ppl=(t.People||'').split('|').filter(Boolean);
     const run=TIMER&&TIMER.taskId===t.TaskID;const mins=taskMinutes(t.TaskID);
-    return`<div class="card glass ${isOpen(t)?'':'done'}" style="--pc:${PRI[t.Priority]||PRI.Medium};animation-delay:${Math.min(i,12)*.04}s">
+    const seen=SEEN.has(t.TaskID);SEEN.add(t.TaskID);
+    return`<div class="card glass ${isOpen(t)?'':'done'} ${seen?'seen':''}" style="--pc:${PRI[t.Priority]||PRI.Medium};animation-delay:${Math.min(i,12)*.04}s">
       <div class="top"><div class="tt" data-edit="${t.TaskID}">${esc(t.Task)}</div>
       <button class="ib" data-more="${t.TaskID}" title="Log time"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></button></div>
       <div class="meta">${dl}<span class="tag">${esc(t.Category||'—')}</span>${t.Priority&&t.Priority!=='Medium'?`<span class="tag pr-${t.Priority}">${t.Priority}</span>`:''}${t.ReminderTime&&isOpen(t)?`<span class="tag">⏰ ${t.ReminderTime}</span>`:''}${t.CompletedOn?`<span class="tag" style="color:#9ff0b8">✓ ${fmtD(t.CompletedOn)} ${t.CompletedOn.slice(11)}</span>`:''}</div>
@@ -929,12 +1040,15 @@ function renderMeet(){
       else if(p1.TDocUrl){st='<span class="tst ok">✓ Transcript</span>';btns=`<button class="go" data-tv="${esc(x.g)}">View transcript</button><a href="${esc(p1.TDocUrl)}" target="_blank">Google Doc ↗</a>`}
       else if(fail){st=`<span class="tst bad" title="${esc(fail.TStatus)}">⚠ Failed</span>`;btns=`<button data-tr="${esc(x.g)}">↻ Retry</button><span class="mini">${esc(fail.TStatus.replace(/^Failed:\s*/,'').slice(0,90))}</span>`}
       else if(P.some(r=>/Queued|Processing|Joining/.test(r.TStatus||''))){busy=true;st=`<span class="tst run">Transcribing ${p1.TStatus==='Joining'?'· joining':done+'/'+nParts}</span>`;btns=`<button data-tr="${esc(x.g)}" title="Use only if stuck for a long time">↻</button>`}
-      else if(S.transcribeReady){btns=`<button data-tr="${esc(x.g)}">✍ Transcribe</button>`}
+      else if(S.transcribeReady&&P.some(r=>r.FileUrl)){btns=`<button data-tr="${esc(x.g)}">✍ Transcribe</button>`}
       const audio=P.length>1?'':P.map((r,i)=>localUrls[r.RecID]?`<audio controls src="${localUrls[r.RecID]}" style="width:100%;height:32px;margin-top:6px"></audio>`:'').join('');
-      const links=P.filter(r=>r.FileUrl).map((r,i)=>`<a href="${esc(r.FileUrl)}" target="_blank">🎧 ${P.length>1?'Part '+(i+1):'Audio'} ↗</a>`).join('');
+      const links=P.filter(r=>r.FileUrl).map((r,i)=>`<a href="${esc(r.FileUrl)}" target="_blank">🎧 ${P.length>1?'Part '+(i+1):'Audio'} ↗</a>`).join('')||(P.some(r=>r.pending)?'':'<span class="mini">🎧 audio deleted</span>');
+      const hasAudio=P.some(r=>r.FileUrl||r.pending),hasTr=P.some(r=>r.TJsonId||r.TFinalId||r.TDocUrl||r.TSummary);
+      const del=P.some(r=>r.pending)?'':`<select class="delsel" data-del="${esc(x.g)}" title="Delete"><option value="">🗑 Delete…</option><option value="audio" ${hasAudio?'':'disabled'}>Recording (audio) only</option><option value="transcript" ${hasTr?'':'disabled'}>Transcript only</option><option value="all">Entire meeting</option></select>`;
       return`<div class="mtg"><div class="hd"><span style="font-size:20px">🎙️</span><div style="flex:1;min-width:0"><div style="font-weight:600">${esc(p1.Task)}</div><div class="mini">${esc(fmtD(p1.Date))} · ${esc(p1.Start)}–${esc(last.End)} · ${fmtMin(mins)}</div></div>${st}</div>
-        ${p1.TSummary?`<div class="sum">${esc(p1.TSummary)}</div>`:''}${audio}<div class="ln">${btns}${links}</div></div>`}).join('')||'<div class="mini">No recordings yet.</div>';
+        ${p1.TSummary?`<div class="sum">${esc(p1.TSummary)}</div>`:''}${audio}<div class="ln">${btns}${links}${del}</div></div>`}).join('')||'<div class="mini">No recordings yet.</div>';
     $$('[data-tv]').forEach(b=>b.onclick=()=>openTranscript(b.dataset.tv));
+    $$('[data-del]').forEach(sel=>sel.onchange=()=>{const w=sel.value;sel.value='';if(w)confirmDelete(sel.dataset.del,w)});
     $$('[data-tr]').forEach(b=>b.onclick=async()=>{b.disabled=true;try{await api('retryTranscript',{Group:b.dataset.tr});toast('Queued for transcription');await sync()}catch(e){toast(e.message)}b.disabled=false});
     clearTimeout(renderMeet.poll);if(busy&&view==='meet')renderMeet.poll=setTimeout(()=>{if(view==='meet')sync()},30000);
   }).catch(e=>console.warn(e));
@@ -960,7 +1074,8 @@ async function storeSegment(R,seg){
   try{await IDB.put(rec)}catch(e){console.warn('idb',e)}
 }
 $('#recBtn').onclick=async()=>{
-  if(REC){if(REC.stopping)return;REC.stopping=true;clearInterval(REC.rot);$('#recHint').textContent='Saving…';REC.cur.mr.stop();return}
+  if(REC){if(REC.stopping)return;REC.stopping=true;clearInterval(REC.rot);clearInterval(REC.watch);$('#recHint').textContent='Saving…';
+    if(REC.cur&&REC.cur.mr.state!=='inactive')REC.cur.mr.stop();else if(REC.stored===REC.segCount)finishRec(REC);return}
   if(!$('#recTask').value&&!$('#recTitle').value.trim()){toast('Enter a meeting title or pick a task');$('#recTitle').focus();return}
   try{
     const stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true}});
@@ -972,9 +1087,10 @@ $('#recBtn').onclick=async()=>{
     const ac=new (window.AudioContext||window.webkitAudioContext)(),an=ac.createAnalyser();an.fftSize=256;ac.createMediaStreamSource(stream).connect(an);
     REC={stream,ac,an,mimeReq,mime:'',start:new Date(),startMs:Date.now(),group:uid('G'),taskId:id,task:t.Task,transcribe:!!(S.transcribeReady&&$('#recTr').checked),segCount:0,stored:0,stopping:false};
     newSegment(REC);
-    REC.rot=setInterval(()=>{if(!REC||REC.stopping)return;const old=REC.cur;newSegment(REC);old.mr.stop()},SEG_MS);  // start new part first, then close the old one → no gap
+    REC.rot=setInterval(()=>{if(!REC||REC.stopping||REC.paused)return;const old=REC.cur;newSegment(REC);old.mr.stop()},SEG_MS);  // start new part first, then close the old one → no gap
     updateAwake();renderMeet();$('#recTask').value=id;
     $('#recBtn').classList.add('live');$('#recBtn').innerHTML='<svg viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="6" width="12" height="12" rx="2"/></svg>';
+    REC.watch=setInterval(()=>checkMic(REC),2500);mmStart(REC);
     $('#recHint').textContent='Recording… tap to stop · don\'t press the power button';$('#dimBtn').style.display='inline-block';$('#recTask').disabled=true;$('#recNew').style.display='none';drawWave();
   }catch(e){REC=null;toast('Microphone blocked: allow mic permission');console.warn(e)}
 };
@@ -982,7 +1098,7 @@ function drawWave(){if(!REC)return;const c=$('#wave'),x=c.getContext('2d');c.wid
   x.clearRect(0,0,c.width,c.height);const n=64,w=c.width/n;for(let i=0;i<n;i++){const v=d[i*2]/255,h=Math.max(4,v*c.height*.9);const g=x.createLinearGradient(0,0,0,c.height);g.addColorStop(0,'#ff8fa0');g.addColorStop(1,'#7c9cff');x.fillStyle=g;x.beginPath();x.roundRect?x.roundRect(i*w+2,(c.height-h)/2,w-4,h,4):x.rect(i*w+2,(c.height-h)/2,w-4,h);x.fill()}
   const s=Math.floor((Date.now()-REC.start)/1000);$('#recTime').textContent=$('#dimT').textContent=(s>=3600?Math.floor(s/3600)+':':'')+pad(Math.floor(s/60)%60)+':'+pad(s%60);requestAnimationFrame(drawWave)}
 async function finishRec(R){
-  if(REC===R)REC=null;updateAwake();R.stream.getTracks().forEach(t=>t.stop());try{R.ac.close()}catch(e){}
+  if(REC===R)REC=null;clearInterval(R.watch);clearInterval(R.rot);updateAwake();mmStop(R);R.stream.getTracks().forEach(t=>t.stop());try{R.ac.close()}catch(e){}
   $('#recBtn').classList.remove('live');$('#recBtn').innerHTML='<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 15a3 3 0 0 0 3-3V6a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3Zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.92V21h2v-2.08A7 7 0 0 0 19 12h-2Z"/></svg>';
   $('#recHint').textContent='Tap to start · the screen stays awake while recording';$('#dimBtn').style.display='none';$('#dim').classList.remove('on');$('#recTask').disabled=false;$('#recTime').textContent='00:00';
   // stamp the total number of parts on every part of this meeting
@@ -1004,6 +1120,91 @@ async function retryRecs(){if(!cloud()||uploading)return;uploading=true;
       const row={...meta,FileUrl:out.FileUrl,TStatus:out.TStatus||''};delete row.mime;delete row.transcribe;S.recordings.push(row);saveAll();await IDB.del(r.RecID)}catch(e){console.warn('rec upload',e);break}}
   }finally{uploading=false}
   if(view==='meet')renderMeet()}
+
+
+/* ================= MEETING MODE (Android): decline calls while recording ================= */
+const MM=()=>native()&&window.Capacitor&&(Capacitor.Plugins&&Capacitor.Plugins.MeetingMode||Capacitor.registerPlugin&&Capacitor.registerPlugin('MeetingMode'));
+const digits=n=>String(n||'').replace(/[^\d+]/g,'');
+async function mmStatus(){try{const m=MM();if(!m)return{supported:false,roleHeld:false};return await m.status()}catch(e){return{supported:false,roleHeld:false,err:e.message}}}
+async function mmSyncIdle(){if(!native())return;try{const m=MM();if(!m)return;await m.setVip({numbers:CFG.mmVip||[]});if(!REC)await m.setActive({active:false})}catch(e){}}
+async function renderMM(){
+  if(!native()){$('#mmSec').style.display='none';return}
+  $('#mmSec').style.display='block';const st=await mmStatus();
+  $('#mmNum').value=CFG.mmNum||'';$('#mmOn').checked=CFG.mmOn!==false;
+  $('#mmRole').style.display=st.roleHeld||!st.supported?'none':'';
+  $('#mmRoleSt').textContent=!st.supported?'Needs Android 10 or newer':st.roleHeld?'✓ Allowed':'Not allowed yet';
+  $('#mmState').textContent=st.roleHeld&&CFG.mmOn!==false?'✓ ready':'off';
+  const v=CFG.mmVip||[];
+  $('#mmVip').innerHTML=v.map((n,i)=>`<span>⭐ ${esc(n)}<b data-mv="${i}">✕</b></span>`).join('')||'<span class="mini" style="background:none">No VIP numbers</span>';
+  $$('[data-mv]').forEach(b=>b.onclick=()=>{CFG.mmVip.splice(+b.dataset.mv,1);saveAll();mmSyncIdle();renderMM()});
+}
+$('#mmFwd').onclick=async()=>{const n=digits($('#mmNum').value);if(n.replace('+','').length<10){toast('Enter a 10-digit number');return}
+  CFG.mmNum=n;saveAll();try{await MM().openDialer({code:`**67*${n}#`});toast('Tap Call in the dialer to switch on forwarding',4000)}catch(e){toast(e.message)}};
+$('#mmFwdOff').onclick=async()=>{try{await MM().openDialer({code:'##67#'});toast('Tap Call to remove forwarding',4000)}catch(e){toast(e.message)}};
+$('#mmRole').onclick=async()=>{try{const r=await MM().requestRole();toast(r.roleHeld?'✓ TactNote can now screen calls':'Not allowed: choose TactNote in the list')}catch(e){toast(e.message)}renderMM()};
+$('#mmOn').onchange=()=>{CFG.mmOn=$('#mmOn').checked;saveAll();renderMM()};
+$('#mmVipAdd').onclick=()=>{const n=digits($('#mmVipIn').value);if(n.replace('+','').length<10){toast('Enter a 10-digit number');return}
+  CFG.mmVip=CFG.mmVip||[];if(!CFG.mmVip.includes(n))CFG.mmVip.push(n);$('#mmVipIn').value='';saveAll();mmSyncIdle();renderMM()};
+async function mmStart(R){
+  if(!native()||CFG.mmOn===false)return;const m=MM();if(!m)return;
+  const st=await mmStatus();
+  if(!st.roleHeld){toast('Calls are not being diverted. Allow call screening in Settings → Meeting mode',4500);return}
+  try{await m.setVip({numbers:CFG.mmVip||[]});await m.clearBlocked();await m.setActive({active:true,minutes:20});R.mm=true;
+    R.mmBeat=setInterval(()=>{if(REC===R)m.setActive({active:true,minutes:20}).catch(()=>{})},4*60*1000);
+    toast('📵 Meeting mode on: calls are declined'+(CFG.mmNum?' and forwarded':''),3000)}catch(e){console.warn('mm',e)}
+}
+async function mmStop(R){
+  if(!R||!R.mm)return;clearInterval(R.mmBeat);const m=MM();
+  try{await m.setActive({active:false});const b=await m.getBlocked();await m.clearBlocked();const calls=(b&&b.calls)||[];
+    if(calls.length)openSheet(`<h2>📵 ${calls.length} call${calls.length>1?'s':''} during the meeting</h2>
+      <div class="mini">${CFG.mmNum?'Forwarded to '+esc(CFG.mmNum)+' by your network.':'Declined while you were recording.'}</div>
+      ${calls.map(c=>`<div class="li"><span>📞 <b>${esc(c.number||'Private number')}</b></span><span class="m">${new Date(c.time).toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit'})}</span>${c.number?`<a class="btn gh" href="tel:${esc(c.number)}" style="padding:6px 12px;font-size:12px;text-decoration:none;color:var(--txt)">Call back</a>`:''}</div>`).join('')}
+      <div class="acts"><button class="btn pri" data-back="1">Done</button></div>`),bindBack();
+  }catch(e){console.warn('mm stop',e)}
+}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&REC&&REC.mm){const m=MM();m&&m.setActive({active:true,minutes:20}).catch(()=>{})}});
+
+/* ================= AUTO-RESUME: a call or another app took the microphone ================= */
+async function checkMic(R){
+  if(REC!==R||R.stopping)return;
+  const tr=R.stream.getAudioTracks()[0];
+  const lost=!tr||tr.readyState==='ended'||(R.cur&&R.cur.mr.state==='inactive');
+  if(lost&&!R.paused){
+    R.paused=true;R.pausedAt=Date.now();
+    try{if(R.cur&&R.cur.mr.state!=='inactive')R.cur.mr.stop()}catch(e){}
+    $('#recHint').textContent='⏸ Paused: the microphone is in use (call?). Resumes by itself…';toast('⏸ Recording paused by an interruption');return}
+  if(!R.paused){$('#recHint').textContent=tr.muted?'🔇 Microphone busy: recording continues when it\'s free':'Recording… tap to stop · don\'t press the power button';return}
+  if(Date.now()-(R.lastTry||0)<6000)return;R.lastTry=Date.now();
+  try{
+    const s=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true}});
+    if(REC!==R||R.stopping){s.getTracks().forEach(t=>t.stop());return}
+    R.stream.getTracks().forEach(t=>t.stop());R.stream=s;try{R.ac.resume&&R.ac.resume();R.ac.createMediaStreamSource(s).connect(R.an)}catch(e){}
+    R.paused=false;R.resumes=(R.resumes||0)+1;newSegment(R);
+    $('#recHint').textContent='Recording… resumed after an interruption · tap to stop';toast('🎙️ Recording resumed');
+  }catch(e){/* microphone still busy, try again shortly */}
+}
+
+
+/* ================= DELETE MEETING DATA (never touches tasks or time logged) ================= */
+const DEL_TXT={
+  audio:['Delete the recording?','Deletes this meeting\'s audio files from your Google Drive. The transcript, summary, tasks and time logged all stay.'],
+  transcript:['Delete the transcript?','Deletes the English transcript, summary and Google Doc. The audio stays, so you can transcribe it again later. Tasks and time logged stay.'],
+  all:['Delete the entire meeting?','Removes this meeting from the list and deletes its audio, transcript and Google Doc. Your tasks, action-item tasks and time logged are NOT touched. Delete those from the task board if you want to.']};
+function confirmDelete(group,what){
+  const P=S.recordings.filter(r=>(r.Group||r.RecID)===group),t=(P[0]||{}).Task||'this meeting';
+  openSheet(`<h2>🗑 ${DEL_TXT[what][0]}</h2><div style="font-weight:600;margin-bottom:6px">${esc(t)}</div>
+    <div class="mini" style="font-size:13.5px;line-height:1.5">${DEL_TXT[what][1]}</div>
+    <div class="warnline">Deleted files go to Google Drive's trash. You can restore them there for 30 days.</div>
+    <div class="acts"><button class="btn gh" data-back="1">Cancel</button><button class="btn dg" id="delGo">Delete</button></div>`);bindBack();
+  $('#delGo').onclick=async()=>{const b=$('#delGo');b.disabled=true;b.textContent='Deleting…';
+    try{
+      if(cloud())await api('deleteMeeting',{Group:group,what});
+      if(what==='all')S.recordings=S.recordings.filter(r=>(r.Group||r.RecID)!==group);
+      else S.recordings.forEach(r=>{if((r.Group||r.RecID)!==group)return;if(what==='audio')r.FileUrl='';else{r.TStatus='';r.TJsonId='';r.TDocUrl='';r.TSummary='';r.TFinalId=''}});
+      if(what!=='transcript'){const pend=await IDB.all().catch(()=>[]);for(const r of pend)if(r.Group===group)await IDB.del(r.RecID)}
+      saveAll();closeSheet();toast('🗑 Deleted. Tasks were not changed');renderMeet();
+    }catch(e){b.disabled=false;b.textContent='Delete';toast('✕ '+e.message,4000)}};
+}
 
 /* ================= TRANSCRIPT VIEWER ================= */
 async function openTranscript(group){
@@ -1039,23 +1240,35 @@ $('#trSave').onclick=async()=>{const k=$('#trKey').value.trim();if(!k){$('#trMsg
   catch(e){$('#trMsg').textContent='✕ '+e.message}};
 
 /* ================= SETTINGS ================= */
-const GRADS={g1:['#3b2416','#160c07','#c8873e','Espresso'],g2:['#4a1518','#1d0708','#d0624a','Oxblood'],g3:['#6e4222','#2e180a','#e0a35a','Saddle'],g4:['#1f2c42','#0a101c','#8fa8d6','Navy'],g5:['#34351b','#15160a','#c2b25a','Olive']};
-function applyTheme(animate,ev){
+const GRADS_L={g1:['#3b2416','#160c07','#c8873e','Espresso'],g2:['#4a1518','#1d0708','#d0624a','Oxblood'],g3:['#6e4222','#2e180a','#e0a35a','Saddle'],g4:['#1f2c42','#0a101c','#8fa8d6','Navy'],g5:['#34351b','#15160a','#c2b25a','Olive']};
+const GRADS_G={g1:['#5b6cff','#18c8b0','#c23cff','Aurora'],g2:['#ff5f6d','#ffc371','#c23cff','Sunset'],g3:['#00c6ff','#0072ff','#7cffcb','Ocean'],g4:['#f7797d','#c6ffdd','#fbd786','Peach'],g5:['#3a1c71','#d76d77','#ffaf7b','Royal']};
+const isLeather=()=>CFG.style!=='glass';
+const GR=()=>isLeather()?GRADS_L:GRADS_G;
+function applyTheme(animate,ev,from){
   const light=CFG.theme==='light';
-  const go=()=>{document.body.classList.toggle('light',light);$('#thmKn').textContent=light?'☀️':'🌙';
-    document.querySelector('meta[name=theme-color]').setAttribute('content',light?'#e2c7a0':'#160c07')};
+  const lea=isLeather();
+  const go=()=>{document.body.classList.toggle('light',light);document.body.classList.toggle('th-leather',lea);document.body.classList.toggle('th-glass',!lea);
+    $('#thmKn').textContent=light?'☀️':'🌙';applyBg();
+    document.querySelector('meta[name=theme-color]').setAttribute('content',lea?(light?'#e2c7a0':'#160c07'):(light?'#eef1fb':'#0b1020'))};
   if(animate&&document.startViewTransition&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
-    const r=$('#thmBtn').getBoundingClientRect(),x=r.left+r.width/2,y=r.top+r.height/2,R=Math.hypot(Math.max(x,innerWidth-x),Math.max(y,innerHeight-y));
+    const r=(from||$('#thmBtn')).getBoundingClientRect(),x=r.left+r.width/2,y=r.top+r.height/2,R=Math.hypot(Math.max(x,innerWidth-x),Math.max(y,innerHeight-y));
     const vt=document.startViewTransition(go);
     vt.ready.then(()=>document.documentElement.animate({clipPath:[`circle(0px at ${x}px ${y}px)`,`circle(${R}px at ${x}px ${y}px)`]},{duration:650,easing:'cubic-bezier(.4,0,.2,1)',pseudoElement:'::view-transition-new(root)'})).catch(()=>{});
   }else go();
 }
-$('#thmBtn').onclick=()=>{CFG.theme=CFG.theme==='light'?'dark':'light';saveAll();applyTheme(true)};
+$('#thmBtn').onclick=()=>{CFG.theme=CFG.theme==='light'?'dark':'light';saveAll();applyTheme(true);if(view==='set')renderSet()};
+$$('.thc').forEach(b=>b.onclick=()=>{CFG.style=b.dataset.th;saveAll();applyTheme(true,null,b);renderSet()});
+$$('#modeSeg button').forEach(b=>b.onclick=()=>{CFG.theme=b.dataset.m;saveAll();applyTheme(true,null,b);renderSet()});
 function applyBg(){const id=CFG.bg||'g1',img=$('#bgImg');
   if(id.startsWith('img:')){const b=BGS.find(x=>x.id===id);if(b){img.style.backgroundImage=`url(${b.data})`;img.classList.add('on');document.body.classList.add('hasImg');return}}
-  img.classList.remove('on');document.body.classList.remove('hasImg');const g=GRADS[id]||GRADS.g1;[['--lb1',0],['--lb2',1],['--g1',2]].forEach(([k,i])=>document.documentElement.style.setProperty(k,g[i]))}
-function renderSet(){
-  $('#bgs').innerHTML=Object.entries(GRADS).map(([k,g])=>`<div class="bgt ${CFG.bg===k?'on':''}" data-bg="${k}" title="${g[3]}" style="background:var(--fine),var(--grain),radial-gradient(circle at 40% 30%,${g[0]},${g[1]});background-blend-mode:normal,soft-light,normal;background-size:140px,220px,cover;outline:1.5px dashed rgba(236,197,127,.5);outline-offset:-6px"><span style="position:absolute;bottom:6px;left:0;right:0;text-align:center;font-size:10.5px;color:#f3e6d3;text-shadow:0 1px 2px #000">${g[3]}</span></div>`).join('')+
+  img.classList.remove('on');document.body.classList.remove('hasImg');const g=GR()[id]||GR().g1,st=document.body.style;
+  ['--lb1','--lb2','--g1','--g2','--g3'].forEach(k=>st.removeProperty(k));
+  if(isLeather())[['--lb1',0],['--lb2',1],['--g1',2]].forEach(([k,i])=>st.setProperty(k,g[i]));else[['--g1',0],['--g2',1],['--g3',2]].forEach(([k,i])=>st.setProperty(k,g[i]))}
+function renderSet(){renderMM();
+  $$('.thc').forEach(b=>b.classList.toggle('on',b.dataset.th===(isLeather()?'leather':'glass')));
+  $$('#modeSeg button').forEach(b=>b.classList.toggle('on',b.dataset.m===(CFG.theme==='light'?'light':'dark')));
+  $('#bgs').innerHTML=Object.entries(GR()).map(([k,g])=>isLeather()?`<div class="bgt ${CFG.bg===k?'on':''}" data-bg="${k}" title="${g[3]}" style="background:var(--fine),var(--grain),radial-gradient(circle at 40% 30%,${g[0]},${g[1]});background-blend-mode:normal,soft-light,normal;background-size:140px,220px,cover;outline:1.5px dashed rgba(236,197,127,.5);outline-offset:-6px"><span style="position:absolute;bottom:6px;left:0;right:0;text-align:center;font-size:10.5px;color:#f3e6d3;text-shadow:0 1px 2px #000">${g[3]}</span></div>`
+    :`<div class="bgt ${CFG.bg===k?'on':''}" data-bg="${k}" title="${g[3]}" style="background:linear-gradient(160deg,${g[0]},${g[1]},${g[2]})"><span style="position:absolute;bottom:6px;left:0;right:0;text-align:center;font-size:10.5px;color:#fff;text-shadow:0 1px 2px #000">${g[3]}</span></div>`).join('')+
     BGS.map(b=>`<div class="bgt ${CFG.bg===b.id?'on':''}" data-bg="${b.id}" style="background-image:url(${b.data})"><div class="x" data-rm="${b.id}">✕</div></div>`).join('')+'<div class="bgt add" id="bgAdd">+</div>';
   $$('[data-bg]').forEach(e=>e.onclick=ev=>{if(ev.target.dataset.rm)return;CFG.bg=e.dataset.bg;saveAll();applyBg();renderSet()});
   $$('[data-rm]').forEach(e=>e.onclick=()=>{BGS=BGS.filter(b=>b.id!==e.dataset.rm);if(CFG.bg===e.dataset.rm)CFG.bg='g1';LS.set('tp_bgs',BGS);saveAll();applyBg();renderSet()});
@@ -1308,7 +1521,7 @@ function clearSession(){delete document.body.dataset.entered;setTimeout(updateAw
 function logout(){const tok=SESSION&&SESSION.token;saveAll();if(tok&&CFG.apiUrl)rawCall(CFG.apiUrl,{session:tok,action:'logout'}).catch(()=>{});clearSession();showLogin('Signed out')}
 function forceLogout(msg){saveAll();clearSession();showLogin(msg)}
 function enterApp(welcome){
-  loadUserData();
+  loadUserData();mmSyncIdle();
   // one-time: bring data from the old single-user version into the admin's account
   const leg=localStorage.getItem('tp_state');
   if(leg&&SESSION.user.Role==='admin'&&!localStorage.getItem(UK('tp_state'))){try{const L=JSON.parse(leg);S=Object.assign(EMPTY(),L);
