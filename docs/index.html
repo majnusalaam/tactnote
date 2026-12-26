@@ -537,6 +537,85 @@ body.th-glass.light .pchip{background:rgba(255,255,255,.6)}
 /* closed pop-up must never catch clicks (fixes nav needing a refresh on laptop) */
 .sheet{visibility:hidden;pointer-events:none;transition-property:transform,opacity,visibility}
 .sheet.on{visibility:visible;pointer-events:auto}
+
+/* task pane meetings + recording pill */
+.tpm{margin-top:16px;padding:12px 12px 6px;border-radius:16px;border:1px solid var(--line);background:rgba(0,0,0,.12)}
+body.light .tpm{background:rgba(255,255,255,.35)}
+.tpm-h{display:flex;align-items:center;gap:10px;margin-bottom:4px}.tpm-h b{flex:1}
+.tprec{padding:8px 12px;font-size:12.5px}
+.tprec.live{background:linear-gradient(135deg,#ff6b81,#e23b5a)!important;color:#fff!important;border-color:transparent!important;animation:pulse 1.6s infinite}
+.tpr{padding:10px 0;border-top:1px solid var(--line);font-size:13.5px}
+.tpr.live{color:#ffb3bf;display:flex;align-items:center;gap:6px}
+.tpr .sum{font-size:12.5px;color:var(--mute);margin-top:6px;line-height:1.45}
+.tpr .ln{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.tpr .ln a,.tpr .ln button{font-size:12px;padding:5px 10px;border-radius:99px;border:1px solid var(--line);background:rgba(255,255,255,.07);color:var(--txt);text-decoration:none;cursor:pointer}
+.tpscroll{max-height:280px;overflow:auto;padding-right:4px;border-top:1px solid var(--line)}
+.tpx .trx h4{margin-top:12px}
+.rd{width:9px;height:9px;border-radius:50%;background:#ff4d6a;display:inline-block;animation:blink 1.2s infinite;flex:none}
+#recPill{position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 64px);transform:translate(-50%,-150%);opacity:0;z-index:19;display:flex;align-items:center;gap:8px;padding:7px 8px 7px 12px;border-radius:99px;font-size:13px;max-width:92vw;transition:.35s cubic-bezier(.2,.9,.2,1);pointer-events:none}
+#recPill.on{transform:translate(-50%,0);opacity:1;pointer-events:auto}
+#recPill #recPillN{max-width:150px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--mute)}
+#recPill button{border:0;border-radius:99px;padding:6px 12px;white-space:nowrap;background:linear-gradient(135deg,#ff6b81,#e23b5a);color:#fff;font-weight:650;cursor:pointer}
+
+/* =================== LEFT SIDEBAR · laptop web app (≥900px wide) =================== */
+.navHead,.navFoot,.navInd{display:none}
+@media(min-width:900px){
+  body.web nav{left:16px;top:16px;bottom:16px;transform:none;width:232px;flex-direction:column;align-items:stretch;gap:4px;padding:14px 12px;border-radius:26px;
+    transition:width .38s cubic-bezier(.3,.8,.3,1)}
+  body.web.navmini nav{width:80px}
+  body.web #app{padding-left:262px;transition:padding .38s cubic-bezier(.3,.8,.3,1)}
+  body.web.navmini #app{padding-left:110px}
+  body.web header .logo{display:none}
+  body.web .navHead{display:flex;align-items:center;gap:11px;padding:4px 6px 16px;margin-bottom:6px;border-bottom:1px solid var(--line);white-space:nowrap;overflow:hidden}
+  .navLogo{width:42px;height:42px;border-radius:13px;overflow:hidden;flex:none;box-shadow:0 6px 18px rgba(0,0,0,.4),0 0 0 1px rgba(255,255,255,.18)}
+  .navLogo img{width:100%;height:100%;display:block}
+  .navName b{display:block;font-size:17px;letter-spacing:.3px}.navName small{color:var(--mute);font-size:11.5px}
+  body.web nav button[data-v]{position:relative;z-index:1;flex-direction:row;justify-content:flex-start;gap:14px;min-width:0;padding:12px 14px;border-radius:16px;font-size:14.5px;font-weight:550;white-space:nowrap;overflow:hidden;
+    background:none!important;box-shadow:none!important;transition:color .25s,background .25s}
+  body.web nav button[data-v] svg{width:22px;height:22px;flex:none;transition:transform .3s cubic-bezier(.3,1.6,.5,1)}
+  body.web nav button[data-v]:hover{color:var(--txt);background:rgba(255,255,255,.07)!important}
+  body.web nav button[data-v]:hover svg{transform:translateX(2px) scale(1.1)}
+  body.web nav button[data-v].on{color:var(--txt)}
+  body.web nav button[data-v].on svg{transform:scale(1.08)}
+  body.web .lbl{transition:opacity .25s}
+  body.web.navmini .lbl,body.web.navmini .navName,body.web.navmini .navUser{opacity:0;pointer-events:none}
+  body.web.navmini .navHead{padding-left:7px}
+  /* sliding highlight */
+  body.web .navInd{display:block;position:absolute;left:12px;right:12px;top:0;height:46px;border-radius:16px;z-index:0;pointer-events:none;opacity:0;
+    background:linear-gradient(135deg,rgba(124,156,255,.38),rgba(94,230,199,.22));box-shadow:inset 0 1px 0 rgba(255,255,255,.3),0 8px 22px rgba(80,110,255,.28);
+    transition:transform .45s cubic-bezier(.3,1.35,.45,1),height .3s,opacity .3s}
+  body.web .navInd::before{content:"";position:absolute;left:-12px;top:22%;bottom:22%;width:4px;border-radius:0 4px 4px 0;background:linear-gradient(180deg,var(--acc),var(--acc2));box-shadow:0 0 12px var(--acc2)}
+  body.th-leather.web .navInd{background:linear-gradient(180deg,rgba(236,197,127,.3),rgba(211,154,78,.14));box-shadow:inset 0 1px 0 rgba(255,230,190,.3),inset 0 -2px 4px rgba(0,0,0,.25)}
+  body.th-glass.light.web .navInd{background:linear-gradient(135deg,rgba(79,99,255,.2),rgba(15,179,154,.14));box-shadow:inset 0 1px 0 rgba(255,255,255,.8),0 6px 16px rgba(79,99,255,.18)}
+  body.th-glass.light.web nav button[data-v]:hover{background:rgba(27,34,90,.06)!important}
+  /* footer: user + collapse */
+  body.web .navFoot{display:flex;align-items:center;gap:10px;margin-top:auto;padding:12px 4px 2px;border-top:1px solid var(--line);white-space:nowrap;overflow:hidden}
+  .navAv{width:36px;height:36px;margin:0!important;flex:none;font-size:12.5px}
+  .navUser{flex:1;min-width:0;transition:opacity .25s}.navUser b{display:block;font-size:13.5px;overflow:hidden;text-overflow:ellipsis}.navUser small{color:var(--mute);font-size:11.5px}
+  .navMin{width:34px;height:34px;flex:none;border-radius:11px;border:1px solid var(--line);background:rgba(255,255,255,.06);color:var(--mute);cursor:pointer;display:grid;place-items:center;transition:transform .38s,color .2s}
+  .navMin:hover{color:var(--txt)}.navMin svg{width:17px;height:17px}
+  body.web.navmini .navMin{transform:rotate(180deg)}
+  body.web.navmini .navFoot{flex-direction:column;gap:8px;padding-left:0;padding-right:0}
+  /* entrance */
+  body.web nav.enter{animation:sideIn .7s cubic-bezier(.2,.9,.2,1) both}
+  body.web nav.enter button[data-v],body.web nav.enter .navHead,body.web nav.enter .navFoot{animation:itemIn .55s cubic-bezier(.2,.9,.2,1) both}
+  body.web nav.enter .navHead{animation-delay:.12s}
+  body.web nav.enter button[data-v]:nth-of-type(1){animation-delay:.18s}body.web nav.enter button[data-v]:nth-of-type(2){animation-delay:.24s}
+  body.web nav.enter button[data-v]:nth-of-type(3){animation-delay:.3s}body.web nav.enter button[data-v]:nth-of-type(4){animation-delay:.36s}
+  body.web nav.enter button[data-v]:nth-of-type(5){animation-delay:.42s}body.web nav.enter .navFoot{animation-delay:.5s}
+  body.web #recPill{left:calc(50% + 131px)}body.web.navmini #recPill{left:calc(50% + 55px)}
+}
+@keyframes sideIn{from{transform:translateX(-120%);opacity:0}}
+@keyframes itemIn{from{transform:translateX(-18px);opacity:0}}
+
+
+/* one-tap record on task cards */
+.ib.mic{color:#ff8fa0;width:auto;min-width:34px;padding:0 9px;gap:5px;display:inline-flex;align-items:center;justify-content:center}
+.ib.mic svg{width:17px;height:17px}
+.ib.mic .micT{font-style:normal;font-size:11.5px;font-weight:650;font-variant-numeric:tabular-nums;display:none}
+.ib.mic.live{background:linear-gradient(135deg,#ff6b81,#e23b5a)!important;color:#fff;border-color:transparent;animation:pulse 1.6s infinite}
+.ib.mic.live .micT{display:inline}
+body.light .ib.mic{color:#d1374f}body.light .ib.mic.live{color:#fff}
 </style>
 </head>
 <body class="locked th-leather">
@@ -680,11 +759,14 @@ body.th-glass.light .pchip{background:rgba(255,255,255,.6)}
     </section>
   </main>
   <nav class="glass" id="nav">
-    <button data-v="tasks" class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3 8-8"/><path d="M20 12v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h9"/></svg>Tasks</button>
-    <button data-v="meet" class="rec"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10a7 7 0 0 0 14 0M12 17v4"/></svg>Meeting</button>
-    <button data-v="ana"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Analysis</button>
-    <button data-v="log"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 2v4M16 2v4M3 10h18"/><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M8 15l2 2 4-4"/></svg>Done log</button>
-    <button data-v="set"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>Settings</button>
+    <div class="navHead"><div class="navLogo"><img src="icon.svg" alt=""></div><div class="navName"><b>TactNote</b><small>Tasks · Meetings</small></div></div>
+    <span class="navInd" id="navInd"></span>
+    <button data-v="tasks" class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3 8-8"/><path d="M20 12v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h9"/></svg><span class="lbl">Tasks</span></button>
+    <button data-v="meet" class="rec"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10a7 7 0 0 0 14 0M12 17v4"/></svg><span class="lbl">Meeting</span></button>
+    <button data-v="ana"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg><span class="lbl">Analysis</span></button>
+    <button data-v="log"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 2v4M16 2v4M3 10h18"/><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M8 15l2 2 4-4"/></svg><span class="lbl">Done log</span></button>
+    <button data-v="set"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg><span class="lbl">Settings</span></button>
+      <div class="navFoot"><div class="av navAv" id="navAv"></div><div class="navUser"><b id="navUserN"></b><small id="navUserR"></small></div><button class="navMin" id="navMin" title="Collapse menu" aria-label="Collapse menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg></button></div>
   </nav>
   <button class="fab" id="fab" title="New task"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><path d="M12 5v14M5 12h14"/></svg></button>
 </div>
@@ -728,6 +810,7 @@ body.th-glass.light .pchip{background:rgba(255,255,255,.6)}
 </div>
 <div id="welcome"><canvas id="wCanvas"></canvas><div class="wbox" id="wbox"></div></div>
 <div id="congrats"></div>
+<div id="recPill" class="glass"><span class="rd"></span><b id="recPillT">00:00</b><span id="recPillN"></span><button id="recPillStop">⏹ Stop</button></div>
 <div id="dim"><div><span class="rd"></span>Recording<b id="dimT">00:00</b>Screen dimmed to save battery · double-tap to wake</div></div>
 <div class="wm">Created by Ajmeroli for SSKL</div>
 
@@ -790,7 +873,7 @@ let fT;function flushSoon(){clearTimeout(fT);fT=setTimeout(()=>sync(false),700)}
 let syncing=false,syncAgain=false,lastFull=0,hasSyncAction=true;
 function applyBoot(b){
   S.tasks=b.tasks;S.timelog=b.timelog;S.recordings=b.recordings;S.statuslog=b.statuslog;S.transcribeReady=!!b.transcribeReady;
-  if(b.people.length)S.people=b.people; if(b.categories.length)S.categories=b.categories; saveAll(); render(); scheduleAlarms(); if($('#welcome').classList.contains('on'))wlStats()}
+  if(b.people.length)S.people=b.people; if(b.categories.length)S.categories=b.categories; saveAll(); render(); refreshTaskPane(); scheduleAlarms(); if($('#welcome').classList.contains('on'))wlStats()}
 /* full=false → only save queued changes (fast). Anything else → save + refresh, in ONE trip to the sheet.
    A full refresh also happens automatically if the last one is older than 2 minutes. */
 async function sync(full){
@@ -870,11 +953,16 @@ function renderTasks(){
       <div class="meta">${dl}<span class="tag">${esc(t.Category||'—')}</span>${t.Priority&&t.Priority!=='Medium'?`<span class="tag pr-${t.Priority}">${t.Priority}</span>`:''}${t.ReminderTime&&isOpen(t)?`<span class="tag">⏰ ${t.ReminderTime}</span>`:''}${t.CompletedOn?`<span class="tag" style="color:#9ff0b8">✓ ${fmtD(t.CompletedOn)} ${t.CompletedOn.slice(11)}</span>`:''}</div>
       <div class="row"><div class="avs">${ppl.slice(0,5).map(p=>`<div class="av" title="${esc(p)}" style="background:hsl(${hue(p)} 75% 72%)">${esc(initials(p))}</div>`).join('')}${ppl.length>5?`<div class="av" style="background:#ddd">+${ppl.length-5}</div>`:''}</div>
       <span class="timer ${run?'live':''}" data-tm="${t.TaskID}">${run?'':mins?fmtMin(mins):''}</span>
+      ${t.Status!=='Cancelled'?`<button class="ib mic ${REC&&REC.taskId===t.TaskID?'live':''}" data-rec="${t.TaskID}" title="${REC&&REC.taskId===t.TaskID?'Stop recording':'Record meeting for this task'}"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 15a3 3 0 0 0 3-3V6a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3Zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.92V21h2v-2.08A7 7 0 0 0 19 12h-2Z"/></svg><em class="micT"></em></button>`:''}
       ${isOpen(t)?`<button class="ib ${run?'run':''}" data-tmr="${t.TaskID}" title="${run?'Stop':'Start'} timer">${run?'<svg viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="6" width="12" height="12" rx="2"/></svg>':'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>'}</button>`:''}
       <select class="pill st-${t.Status.replace(/\s/g,'')}" data-st="${t.TaskID}">${STATUSES.map(s=>`<option ${s===t.Status?'selected':''}>${s}</option>`).join('')}</select></div></div>`}).join('');
   $$('[data-edit]').forEach(e=>e.onclick=()=>openEditor(e.dataset.edit));
   $$('[data-st]').forEach(e=>e.onchange=ev=>setStatus(e.dataset.st,e.value,ev));
   $$('[data-tmr]').forEach(e=>e.onclick=()=>TIMER&&TIMER.taskId===e.dataset.tmr?stopTimer():startTimer(e.dataset.tmr));
+  $$('[data-rec]').forEach(e=>e.onclick=async()=>{const id=e.dataset.rec;
+    if(REC&&REC.taskId===id){stopRecording();return}
+    if(REC){toast('Another meeting is recording. Stop it first');return}
+    if(await startRecording(id,{source:'task',transcribe:S.transcribeReady&&CFG.transcribe!==false}))toast('🎙️ Recording for "'+taskById(id).Task+'". Tap 🎙 again to stop',3000)});
   $$('[data-more]').forEach(e=>e.onclick=()=>openTimeSheet(e.dataset.more));
   tick();
 }
@@ -909,9 +997,15 @@ function openEditor(id){
   <label class="f">People involved</label><div class="pchips" id="ePpl"></div>
   <label class="f">Status</label><select class="in" id="eSt">${STATUSES.map(s=>`<option ${s===t.Status?'selected':''}>${s}</option>`).join('')}</select>
   <label class="f">Notes</label><textarea class="in" id="eNotes">${esc(t.Notes)}</textarea>
+  ${id?`<div class="tpm"><div class="tpm-h"><b>🎙 Meeting recordings</b><button class="btn gh tprec" id="tpRec" data-task="${t.TaskID}">🎙 Record meeting</button></div>
+    <div class="mini">Records and transcribes against this task. The task's status doesn't change.</div><div id="tpList" data-task="${t.TaskID}"></div></div>`:'<div class="mini" style="margin-top:12px">🎙 Save the task first to record meetings for it.</div>'}
   ${id?`<div class="mini" style="margin-top:10px">Time logged: <b>${fmtMin(taskMinutes(id))}</b> · Created ${esc(t.CreatedOn||'')}${t.CompletedOn?' · Completed '+esc(t.CompletedOn):''}</div>`:''}
   <div class="acts">${id?'<button class="btn dg" id="eDel">Delete</button>':''}<button class="btn gh" id="eCancel">Cancel</button><button class="btn pri" id="eSave">Save</button></div>`);
   const getP=peopleChips((t.People||'').split('|').filter(Boolean),$('#ePpl'));
+  if(id){renderTaskMeetings(id);updatePill();
+    $('#tpRec').onclick=async()=>{if(REC&&REC.taskId===id){stopRecording();return}
+      if(REC){toast('Another recording is running. Stop it first');return}
+      if(await startRecording(id,{source:'task',transcribe:S.transcribeReady&&CFG.transcribe!==false})){toast('🎙️ Recording for this task. You can close this screen; it keeps recording');renderTaskMeetings(id)}}}
   let pri=t.Priority;$$('#ePri button').forEach(b=>b.onclick=()=>{pri=b.dataset.p;$$('#ePri button').forEach(x=>x.classList.toggle('on',x===b))});
   $('#eCancel').onclick=closeSheet;
   if(id)$('#eDel').onclick=()=>{if(confirm('Delete this task permanently?')){delTask(id);closeSheet()}};
@@ -1073,30 +1167,44 @@ async function storeSegment(R,seg){
   localUrls[rec.RecID]=URL.createObjectURL(blob);
   try{await IDB.put(rec)}catch(e){console.warn('idb',e)}
 }
-$('#recBtn').onclick=async()=>{
-  if(REC){if(REC.stopping)return;REC.stopping=true;clearInterval(REC.rot);clearInterval(REC.watch);$('#recHint').textContent='Saving…';
-    if(REC.cur&&REC.cur.mr.state!=='inactive')REC.cur.mr.stop();else if(REC.stored===REC.segCount)finishRec(REC);return}
-  if(!$('#recTask').value&&!$('#recTitle').value.trim()){toast('Enter a meeting title or pick a task');$('#recTitle').focus();return}
+function stopRecording(){
+  if(!REC||REC.stopping)return;REC.stopping=true;clearInterval(REC.rot);clearInterval(REC.watch);$('#recHint').textContent='Saving…';updatePill();
+  if(REC.cur&&REC.cur.mr.state!=='inactive')REC.cur.mr.stop();else if(REC.stored===REC.segCount)finishRec(REC)}
+/* opts.source: 'meet' (Meeting tab: may complete the task) | 'task' (task pane: never changes the task's status) */
+async function startRecording(id,opts){
+  if(REC){toast('A recording is already running');return false}
   try{
     const stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true}});
     const mimeReq=['audio/webm;codecs=opus','audio/webm','audio/mp4','audio/ogg'].find(m=>window.MediaRecorder&&MediaRecorder.isTypeSupported(m))||'';
-    let id=$('#recTask').value;
-    if(!id){const t={TaskID:uid('T'),Task:$('#recTitle').value.trim(),Category:S.categories.includes('Meeting')?'Meeting':(S.categories[0]||''),Priority:'Medium',Date:today(),ReminderTime:'',Deadline:today(),People:(recPeopleGet?recPeopleGet():[]).join('|'),Status:'In Progress',Notes:'Meeting recording',CreatedOn:nowStamp()};
-      S.statuslog.push({Timestamp:nowStamp(),TaskID:t.TaskID,Task:t.Task,FromStatus:'(new)',ToStatus:t.Status});upsertTask(t);id=t.TaskID;$('#recTitle').value=''}
     const t=taskById(id);
     const ac=new (window.AudioContext||window.webkitAudioContext)(),an=ac.createAnalyser();an.fftSize=256;ac.createMediaStreamSource(stream).connect(an);
-    REC={stream,ac,an,mimeReq,mime:'',start:new Date(),startMs:Date.now(),group:uid('G'),taskId:id,task:t.Task,transcribe:!!(S.transcribeReady&&$('#recTr').checked),segCount:0,stored:0,stopping:false};
+    REC={stream,ac,an,mimeReq,mime:'',start:new Date(),startMs:Date.now(),group:uid('G'),taskId:id,task:t.Task,source:opts.source,transcribe:!!opts.transcribe,segCount:0,stored:0,stopping:false};
     newSegment(REC);
     REC.rot=setInterval(()=>{if(!REC||REC.stopping||REC.paused)return;const old=REC.cur;newSegment(REC);old.mr.stop()},SEG_MS);  // start new part first, then close the old one → no gap
-    updateAwake();renderMeet();$('#recTask').value=id;
-    $('#recBtn').classList.add('live');$('#recBtn').innerHTML='<svg viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="6" width="12" height="12" rx="2"/></svg>';
-    REC.watch=setInterval(()=>checkMic(REC),2500);mmStart(REC);
-    $('#recHint').textContent='Recording… tap to stop · don\'t press the power button';$('#dimBtn').style.display='inline-block';$('#recTask').disabled=true;$('#recNew').style.display='none';drawWave();
-  }catch(e){REC=null;toast('Microphone blocked: allow mic permission');console.warn(e)}
+    REC.watch=setInterval(()=>checkMic(REC),2500);
+    updateAwake();mmStart(REC);
+    $('#recTask').value=id;$('#recBtn').classList.add('live');$('#recBtn').innerHTML='<svg viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="6" width="12" height="12" rx="2"/></svg>';
+    $('#recHint').textContent='Recording… tap to stop · don\'t press the power button';$('#dimBtn').style.display='inline-block';$('#recTask').disabled=true;$('#recNew').style.display='none';
+    updatePill();drawWave();return true;
+  }catch(e){REC=null;toast('Microphone blocked: allow mic permission');console.warn(e);return false}
+}
+$('#recBtn').onclick=async()=>{
+  if(REC){stopRecording();return}
+  if(!$('#recTask').value&&!$('#recTitle').value.trim()){toast('Enter a meeting title or pick a task');$('#recTitle').focus();return}
+  let id=$('#recTask').value;
+  if(!id){const t={TaskID:uid('T'),Task:$('#recTitle').value.trim(),Category:S.categories.includes('Meeting')?'Meeting':(S.categories[0]||''),Priority:'Medium',Date:today(),ReminderTime:'',Deadline:today(),People:(recPeopleGet?recPeopleGet():[]).join('|'),Status:'In Progress',Notes:'Meeting recording',CreatedOn:nowStamp()};
+    S.statuslog.push({Timestamp:nowStamp(),TaskID:t.TaskID,Task:t.Task,FromStatus:'(new)',ToStatus:t.Status});upsertTask(t);id=t.TaskID;$('#recTitle').value=''}
+  if(await startRecording(id,{source:'meet',transcribe:S.transcribeReady&&$('#recTr').checked}))renderMeet();
 };
+/* floating "recording" pill, visible on every screen except the Meeting tab */
+function updatePill(){const p=$('#recPill');if(!p)return;
+  $$('[data-rec]').forEach(b=>{const on=!!REC&&REC.taskId===b.dataset.rec;b.classList.toggle('live',on);b.title=on?'Stop recording':'Record meeting for this task';if(!on)b.querySelector('.micT').textContent=''});const on=!!REC&&view!=='meet';p.classList.toggle('on',on);if(REC)$('#recPillN').textContent=REC.task;
+  const tb=$('#tpRec');if(tb){const mine=REC&&REC.taskId===tb.dataset.task;tb.classList.toggle('live',!!mine);if(!mine)tb.innerHTML='🎙 Record meeting'}}
 function drawWave(){if(!REC)return;const c=$('#wave'),x=c.getContext('2d');c.width=c.clientWidth*2;c.height=140;const d=new Uint8Array(REC.an.frequencyBinCount);REC.an.getByteFrequencyData(d);
   x.clearRect(0,0,c.width,c.height);const n=64,w=c.width/n;for(let i=0;i<n;i++){const v=d[i*2]/255,h=Math.max(4,v*c.height*.9);const g=x.createLinearGradient(0,0,0,c.height);g.addColorStop(0,'#ff8fa0');g.addColorStop(1,'#7c9cff');x.fillStyle=g;x.beginPath();x.roundRect?x.roundRect(i*w+2,(c.height-h)/2,w-4,h,4):x.rect(i*w+2,(c.height-h)/2,w-4,h);x.fill()}
-  const s=Math.floor((Date.now()-REC.start)/1000);$('#recTime').textContent=$('#dimT').textContent=(s>=3600?Math.floor(s/3600)+':':'')+pad(Math.floor(s/60)%60)+':'+pad(s%60);requestAnimationFrame(drawWave)}
+  const s=Math.floor((Date.now()-REC.start)/1000);const tm=(s>=3600?Math.floor(s/3600)+':':'')+pad(Math.floor(s/60)%60)+':'+pad(s%60);$('#recTime').textContent=$('#dimT').textContent=$('#recPillT').textContent=tm;
+  const tb=$('#tpRec');if(tb&&REC.taskId===tb.dataset.task&&!REC.stopping)tb.innerHTML='⏹ Stop recording · '+tm;
+  const cm=document.querySelector(`[data-rec="${REC.taskId}"] .micT`);if(cm)cm.textContent=tm;requestAnimationFrame(drawWave)}
 async function finishRec(R){
   if(REC===R)REC=null;clearInterval(R.watch);clearInterval(R.rot);updateAwake();mmStop(R);R.stream.getTracks().forEach(t=>t.stop());try{R.ac.close()}catch(e){}
   $('#recBtn').classList.remove('live');$('#recBtn').innerHTML='<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 15a3 3 0 0 0 3-3V6a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3Zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.92V21h2v-2.08A7 7 0 0 0 19 12h-2Z"/></svg>';
@@ -1104,8 +1212,8 @@ async function finishRec(R){
   // stamp the total number of parts on every part of this meeting
   const all=await IDB.all().catch(()=>[]);for(const r of all.filter(r=>r.Group===R.group)){r.Parts=R.segCount;await IDB.put(r)}
   const end=new Date(),mins=Math.max(1,Math.round((end-R.start)/60000));
-  if(SESSION){logTime(R.taskId,mins,'meeting','Recorded meeting',hm(R.start),hm(end));if($('#recDone').checked)setStatus(R.taskId,'Completed')}
-  toast('🎙️ Saved '+fmtMin(mins)+(R.transcribe?' · uploading, then transcribing':' · uploading'),3500);renderMeet();retryRecs();
+  if(SESSION){logTime(R.taskId,mins,'meeting','Recorded meeting',hm(R.start),hm(end));if(R.source==='meet'&&$('#recDone').checked)setStatus(R.taskId,'Completed')}
+  toast('🎙️ Saved '+fmtMin(mins)+(R.transcribe?' · uploading, then transcribing':' · uploading'),3500);updatePill();if(view==='tasks')renderTasks();renderMeet();refreshTaskPane();retryRecs();
 }
 const myRec=r=>!r.Owner||(SESSION&&r.Owner===SESSION.user.Username);
 let uploading=false;
@@ -1119,7 +1227,7 @@ async function retryRecs(){if(!cloud()||uploading)return;uploading=true;
       const {blob,Owner,...meta}=r;const out=await api('uploadRec',{...meta,base64:b64});
       const row={...meta,FileUrl:out.FileUrl,TStatus:out.TStatus||''};delete row.mime;delete row.transcribe;S.recordings.push(row);saveAll();await IDB.del(r.RecID)}catch(e){console.warn('rec upload',e);break}}
   }finally{uploading=false}
-  if(view==='meet')renderMeet()}
+  if(view==='meet')renderMeet();refreshTaskPane()}
 
 
 /* ================= MEETING MODE (Android): decline calls while recording ================= */
@@ -1206,6 +1314,51 @@ function confirmDelete(group,what){
     }catch(e){b.disabled=false;b.textContent='Delete';toast('✕ '+e.message,4000)}};
 }
 
+
+/* ================= TASK PANE: meetings recorded for this task ================= */
+function addActionTask(T,a,btn){const okDate=/^\d{4}-\d{2}-\d{2}$/.test(a.due||''),inP=S.people.includes(a.owner);
+  const t={TaskID:uid('T'),Task:a.task,Category:S.categories.includes('Meeting')?'Meeting':(S.categories[0]||''),Priority:'Medium',Date:today(),ReminderTime:'10:00',Deadline:okDate?a.due:'',People:inP?a.owner:'',Status:'Open',
+    Notes:`From meeting "${T.task}" (${T.date})`+(a.owner&&!inP?` · Owner: ${a.owner}`:'')+(a.due&&!okDate?` · Due: ${a.due}`:''),CreatedOn:nowStamp()};
+  S.statuslog.push({Timestamp:nowStamp(),TaskID:t.TaskID,Task:t.Task,FromStatus:'(new)',ToStatus:'Open'});upsertTask(t);if(btn){btn.textContent='✓ Added';btn.disabled=true}}
+function refreshTaskPane(){const el=$('#tpList');if(el&&$('#sheet').classList.contains('on'))renderTaskMeetings(el.dataset.task)}
+const openTx=new Set();
+async function renderTaskMeetings(id){
+  const el=$('#tpList');if(!el||el.dataset.task!==id)return;
+  const pend=(await IDB.all().catch(()=>[])).filter(r=>myRec(r)&&r.TaskID===id),G={};
+  const add=(r,p)=>{const g=r.Group||r.RecID;(G[g]=G[g]||{g,parts:[]}).parts.push({...r,pending:p})};
+  S.recordings.filter(r=>r.TaskID===id).forEach(r=>add(r,false));pend.forEach(r=>add(r,true));
+  const groups=Object.values(G).map(x=>{x.parts.sort((a,b)=>(+a.Part||1)-(+b.Part||1));return x}).sort((a,b)=>(b.parts[0].Date+b.parts[0].Start)<(a.parts[0].Date+a.parts[0].Start)?-1:1);
+  let html=REC&&REC.taskId===id?`<div class="tpr live"><span class="rd"></span> Recording now… stop it with the button above</div>`:'';
+  let busy=false;
+  html+=groups.map(x=>{const P=x.parts,p1=P[0],last=P[P.length-1],mins=P.reduce((s,r)=>s+(+r.Minutes||0),0),nParts=+p1.Parts||P.length,done=P.filter(r=>r.TStatus==='Done'||r.TJsonId).length,fail=P.find(r=>/^Failed/.test(r.TStatus||''));
+    let st='',btn='';
+    if(P.some(r=>r.pending))st='<span class="tst up">⬆ Uploading…</span>';
+    else if(p1.TDocUrl){st='<span class="tst ok">✓ Transcript</span>';btn=`<button data-tx="${esc(x.g)}">${openTx.has(x.g)?'▾ Hide transcript':'▸ Show transcript'}</button><a href="${esc(p1.TDocUrl)}" target="_blank">Doc ↗</a>`}
+    else if(fail){st='<span class="tst bad">⚠ Failed</span>';btn=`<button data-tr2="${esc(x.g)}">↻ Retry</button>`}
+    else if(P.some(r=>/Queued|Processing|Joining/.test(r.TStatus||''))){busy=true;st=`<span class="tst run">Transcribing ${p1.TStatus==='Joining'?'· joining':done+'/'+nParts}</span>`}
+    else if(S.transcribeReady&&P.some(r=>r.FileUrl))btn=`<button data-tr2="${esc(x.g)}">✍ Transcribe</button>`;
+    const aud=P.filter(r=>r.FileUrl).map((r,i)=>`<a href="${esc(r.FileUrl)}" target="_blank">🎧 ${P.length>1?'Part '+(i+1):'Audio'}</a>`).join('');
+    return`<div class="tpr"><div class="row"><span>🎙️</span><div style="flex:1;min-width:0"><b>${esc(fmtD(p1.Date))} · ${esc(p1.Start)}–${esc(last.End)}</b> <span class="mini">· ${fmtMin(mins)}</span></div>${st}</div>
+      ${p1.TSummary?`<div class="sum">${esc(p1.TSummary)}</div>`:''}<div class="ln">${btn}${aud}</div><div class="tpx" id="tpx-${esc(x.g)}"></div></div>`}).join('');
+  el.innerHTML=html||'<div class="mini" style="padding:8px 0">No meetings recorded for this task yet.</div>';
+  $$('#tpList [data-tx]').forEach(b=>b.onclick=()=>{const g=b.dataset.tx;if(openTx.has(g)){openTx.delete(g);$('#tpx-'+CSS.escape(g)).innerHTML='';b.textContent='▸ Show transcript'}else{openTx.add(g);b.textContent='▾ Hide transcript';loadInlineTx(g)}});
+  $$('#tpList [data-tr2]').forEach(b=>b.onclick=async()=>{b.disabled=true;try{await api('retryTranscript',{Group:b.dataset.tr2});toast('Queued for transcription');await sync()}catch(e){toast(e.message)}});
+  openTx.forEach(g=>{if($('#tpx-'+CSS.escape(g)))loadInlineTx(g)});
+  clearTimeout(renderTaskMeetings.poll);if(busy)renderTaskMeetings.poll=setTimeout(()=>{if($('#tpList'))sync()},30000);
+}
+const txCache={};
+async function loadInlineTx(g){
+  const box=$('#tpx-'+CSS.escape(g));if(!box)return;
+  if(!txCache[g]){box.innerHTML='<div class="mini">Loading transcript…</div>';try{txCache[g]=await api('getTranscript',{Group:g})}catch(e){box.innerHTML=`<div class="mini">✕ ${esc(e.message)}</div>`;return}}
+  const T=txCache[g],ai=T.action_items||[];if(!$('#tpx-'+CSS.escape(g)))return;
+  box.innerHTML=`<div class="trx">
+    ${(T.decisions||[]).length?`<h4>Decisions</h4>${T.decisions.map(d=>`<div class="ai">✔ ${esc(d)}</div>`).join('')}`:''}
+    <h4>Action items</h4>${ai.length?ai.map((a,i)=>`<div class="ai"><span>☐ ${esc(a.task)}${a.owner?` <span class="mini">· ${esc(a.owner)}</span>`:''}${a.due?` <span class="mini">· by ${esc(a.due)}</span>`:''}</span><button class="btn gh" data-ai2="${i}">＋ Task</button></div>`).join(''):'<div class="mini">None found.</div>'}
+    <h4>Transcript${T.languages&&T.languages.length?` <span class="mini" style="text-transform:none;letter-spacing:0">· spoken: ${esc(T.languages.join(', '))}</span>`:''}</h4>
+    <div class="tpscroll">${(T.transcript||[]).map(l=>`<div class="tl"><i>${esc(l.time)}</i>${l.speaker?`<b style="color:hsl(${hue(l.speaker)} 80% 75%)">${esc(l.speaker)}</b>`:''}${esc(l.text)}</div>`).join('')||'<div class="mini">No speech found.</div>'}</div></div>`;
+  box.querySelectorAll('[data-ai2]').forEach(b=>b.onclick=()=>{addActionTask(T,ai[+b.dataset.ai2],b);toast('Task added')});
+}
+
 /* ================= TRANSCRIPT VIEWER ================= */
 async function openTranscript(group){
   openSheet('<div class="trbar"><button class="backb" data-back="1"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>Back</button><span class="tt2">Meeting transcript</span></div><div class="mini">Loading…</div>');bindBack();
@@ -1223,10 +1376,7 @@ async function openTranscript(group){
     <h4>Transcript <span style="float:right;text-transform:none;letter-spacing:0"><button class="btn gh" id="trCopy" style="font-size:11px;padding:5px 10px">Copy</button>${p1.TDocUrl?` <a class="btn gh" href="${esc(p1.TDocUrl)}" target="_blank" style="font-size:11px;padding:5px 10px;text-decoration:none">Doc ↗</a>`:''}</span></h4>
     ${(T.transcript||[]).map(l=>`<div class="tl"><i>${esc(l.time)}</i>${l.speaker?`<b style="color:hsl(${hue(l.speaker)} 80% 75%)">${esc(l.speaker)}</b>`:''}${esc(l.text)}</div>`).join('')||'<div class="mini">No speech found.</div>'}
     <div class="acts"><button class="btn gh" id="trClose">← Back to meetings</button></div></div>`);
-  const addTask=(a,btn)=>{const okDate=/^\d{4}-\d{2}-\d{2}$/.test(a.due||''),inP=S.people.includes(a.owner);
-    const t={TaskID:uid('T'),Task:a.task,Category:S.categories.includes('Meeting')?'Meeting':(S.categories[0]||''),Priority:'Medium',Date:today(),ReminderTime:'10:00',Deadline:okDate?a.due:'',People:inP?a.owner:'',Status:'Open',
-      Notes:`From meeting "${T.task}" (${T.date})`+(a.owner&&!inP?` · Owner: ${a.owner}`:'')+(a.due&&!okDate?` · Due: ${a.due}`:''),CreatedOn:nowStamp()};
-    S.statuslog.push({Timestamp:nowStamp(),TaskID:t.TaskID,Task:t.Task,FromStatus:'(new)',ToStatus:'Open'});upsertTask(t);if(btn){btn.textContent='✓ Added';btn.disabled=true}};
+  const addTask=(a,btn)=>addActionTask(T,a,btn);
   $$('#sheet [data-ai]').forEach(b=>b.onclick=()=>{addTask(ai[+b.dataset.ai],b);toast('Task added')});
   if($('#aiAll'))$('#aiAll').onclick=()=>{$$('#sheet [data-ai]').forEach(b=>{if(!b.disabled)addTask(ai[+b.dataset.ai],b)});$('#aiAll').disabled=true;toast(ai.length+' tasks added')};
   $('#trCopy').onclick=()=>{const txt=`${T.task} · ${T.date} ${T.start}-${T.end}\n\nSUMMARY\n${T.summary||''}\n\nDECISIONS\n${(T.decisions||[]).map(d=>'- '+d).join('\n')}\n\nACTION ITEMS\n${ai.map(a=>'- '+a.task+(a.owner?' ('+a.owner+')':'')+(a.due?' by '+a.due:'')).join('\n')}\n\nTRANSCRIPT\n${(T.transcript||[]).map(l=>`[${l.time}] ${l.speaker?l.speaker+': ':''}${l.text}`).join('\n')}`;
@@ -1345,6 +1495,7 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden)updateAwak
 $('#awRec').onchange=()=>{CFG.awakeRec=$('#awRec').checked;saveAll();updateAwake()};
 $('#awTmr').onchange=()=>{CFG.awakeTimer=$('#awTmr').checked;saveAll();updateAwake();toast(CFG.awakeTimer?'Screen stays awake while a timer runs':'Timer no longer keeps the screen awake')};
 $('#dimBtn').onclick=()=>{$('#dim').classList.add('on')};
+$('#recPillStop').onclick=()=>stopRecording();
 let dimTap=0;$('#dim').addEventListener('click',()=>{const n=Date.now();if(n-dimTap<400)$('#dim').classList.remove('on');dimTap=n});
 
 /* ================= WELCOME ================= */
@@ -1405,12 +1556,28 @@ function showCongrats(t){
 }
 function hideCongrats(){const el=$('#congrats');if(!el.classList.contains('on'))return;clearTimeout(cTimer);el.classList.add('out');setTimeout(()=>{el.classList.remove('on','out');el.innerHTML=''},500)}
 $('#congrats').onclick=hideCongrats;
+
+/* ================= LEFT SIDEBAR (laptop web app) ================= */
+const sideMode=()=>document.body.classList.contains('web')&&matchMedia('(min-width:900px)').matches;
+function moveNavInd(){const ind=$('#navInd'),b=document.querySelector('#nav button.on');if(!ind||!b||!sideMode()){ind&&(ind.style.opacity=0);return}
+  ind.style.opacity=1;ind.style.transform=`translateY(${b.offsetTop}px)`;ind.style.height=b.offsetHeight+'px'}
+function initSide(){
+  document.body.classList.toggle('web',!native());
+  document.body.classList.toggle('navmini',!!CFG.navMini);
+  $$('#nav button[data-v]').forEach(b=>b.title=b.querySelector('.lbl').textContent);
+  $('#navMin').onclick=()=>{CFG.navMini=!CFG.navMini;saveAll();document.body.classList.toggle('navmini',CFG.navMini);setTimeout(moveNavInd,380)};
+  addEventListener('resize',()=>moveNavInd());
+  document.addEventListener('keydown',e=>{if(!e.altKey||!sideMode())return;const k=['tasks','meet','ana','log','set'][+e.key-1];if(k){e.preventDefault();go(k)}});
+}
+function fillSideUser(){if(!SESSION)return;const u=SESSION.user;$('#navUserN').textContent=u.Name;$('#navUserR').textContent=u.Role==='admin'?'Admin':'User';
+  $('#navAv').textContent=initials(u.Name||u.Username);$('#navAv').style.background=`hsl(${hue(u.Username)} 75% 72%)`;
+  const n=$('#nav');n.classList.remove('enter');void n.offsetWidth;n.classList.add('enter');setTimeout(moveNavInd,60)}
 /* ================= FX + NAV ================= */
 function confetti(ev){const x=ev&&ev.clientX||innerWidth/2,y=ev&&ev.clientY||innerHeight/2;const cs=['#7c9cff','#5ee6c7','#ffb547','#ff6b81','#c23cff','#fff'];
   for(let i=0;i<28;i++){const p=document.createElement('div');p.className='cf';p.style.left=x+'px';p.style.top=y+'px';p.style.background=cs[i%cs.length];
     const a=Math.random()*Math.PI*2,r=80+Math.random()*140;p.style.setProperty('--dx',Math.cos(a)*r+'px');p.style.setProperty('--dy',Math.sin(a)*r-60+'px');document.body.appendChild(p);setTimeout(()=>p.remove(),1200)}}
 const TITLES={tasks:'Tasks',meet:'Meeting recorder',ana:'Where my time goes',log:'Done log',set:'Settings'};
-function go(v){view=v;$$('.view').forEach(s=>s.classList.toggle('on',s.id==='v-'+v));$$('#nav button').forEach(b=>b.classList.toggle('on',b.dataset.v===v));$('#fab').style.display=v==='tasks'?'grid':'none';$('main').scrollTop=0;render()}
+function go(v){view=v;setTimeout(updatePill,0);setTimeout(moveNavInd,0);$$('.view').forEach(s=>s.classList.toggle('on',s.id==='v-'+v));$$('#nav button').forEach(b=>b.classList.toggle('on',b.dataset.v===v));$('#fab').style.display=v==='tasks'?'grid':'none';$('main').scrollTop=0;render()}
 $$('#nav button').forEach(b=>b.onclick=()=>go(b.dataset.v));
 function render(){$('#hTitle').textContent=TITLES[view];
   $('#hSub').textContent=(SESSION?SESSION.user.Name+' · ':'')+new Date().toLocaleDateString('en-IN',{weekday:'long',day:'numeric',month:'short'})+(TIMER?' · ⏱ timer running':'')+(AWAKE.on?' · 🔆 awake':'');
@@ -1529,7 +1696,7 @@ function enterApp(welcome){
     saveAll()}catch(e){}['tp_state','tp_outbox','tp_timer'].forEach(k=>localStorage.removeItem(k))}
   $('#usersSec').style.display=$('#trSec').style.display=SESSION.user.Role==='admin'?'block':'none';$('#uList').innerHTML='';
   document.body.classList.remove('locked');document.body.dataset.entered='1';applyBg();go('tasks');sync();scheduleAlarms();updateAwake();
-  if(welcome)showWelcome();
+  fillSideUser();if(welcome)showWelcome();
 }
 /* ================= SESSION RULES =================
    Web: signed out 1 hour after sign-in.
@@ -1559,7 +1726,7 @@ setInterval(()=>{if(SESSION&&!document.body.classList.contains('locked')&&SESSIO
 let hiddenAt=0;
 document.addEventListener('visibilitychange',()=>{if(document.hidden){hiddenAt=Date.now();return}
   if(native()&&SESSION&&!REC&&!document.body.classList.contains('locked')&&hiddenAt&&Date.now()-hiddenAt>60000){if(SESSION.bio)showBioLock();else{forceLogout('Please sign in again.')}}});
-function boot(){applyTheme(false);applyBg();
+function boot(){initSide();applyTheme(false);applyBg();
   if(SESSION&&SESSION.exp>Date.now()){
     if(native()){if(SESSION.bio)showBioLock();else{clearSession();showLogin()}}   // Android: fingerprint every time, else password
     else enterApp(false);                                                          // web: still inside the 1-hour window (page reload)
