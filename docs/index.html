@@ -833,7 +833,7 @@ const STATUSES=['Open','In Progress','On Hold','Completed','Cancelled'];
 const PRI={High:'#ff6b81',Medium:'#7c9cff',Low:'#5ee6c7'};
 const DEF_CATS=['Planning & Analysis','MIS / Reports','Buyer Follow-up','Store Review','Director Ad-hoc','Meeting','Tools & Automation','Team / Interns','Personal'];
 /* ▼ Paste your Apps Script /exec URL here once, so nobody has to type it on the login screen */
-const API_URL='';
+const API_URL='https://script.google.com/macros/s/AKfycbz63N3fYNAA2tZlB9oLA0-O18T6BYoL0nvDivXoQs7wFisnWM2CrBjcLUKFEVSAP5Te/exec';
 const EMPTY=()=>({tasks:[],timelog:[],recordings:[],statuslog:[],people:[],categories:DEF_CATS.slice()});
 let SESSION=LS.get('tp_session',null);
 let CFG=Object.assign({apiUrl:'',digest:'09:00',lead:1,bg:'g1'},LS.get('tp_cfg',{}));
