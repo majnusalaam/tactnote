@@ -1,0 +1,18 @@
+{
+  "name": "taskpulse",
+  "version": "1.0.0",
+  "private": true,
+  "description": "TactNote task tracker - Created by Ajmeroli for SSKL",
+  "dependencies": {
+    "@capacitor/android": "^6.2.0",
+    "@capacitor/cli": "^6.2.0",
+    "@capacitor/core": "^6.2.0",
+    "@capacitor/local-notifications": "^6.1.0",
+    "@capacitor-community/keep-awake": "^5.0.0",
+    "@capgo/capacitor-native-biometric": "^6.0.0",
+    "@capacitor/filesystem": "^6.0.0"
+  },
+  "devDependencies": {
+    "@capacitor/assets": "^3.0.5"
+  }
+}

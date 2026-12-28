@@ -112,6 +112,26 @@ Meeting tab → on any meeting, **🗑 Delete…** → choose:
 
 Tasks, action-item tasks and time logged are **never** touched; delete those from the task board. Files go to Google Drive's trash (restorable for 30 days). Deleting is blocked while a transcription is still running.
 
+## Long recordings: upload, status and partial transcripts
+- Each 8-min part uploads as soon as it is recorded, not only after Stop.
+- A part that fails retries by itself after 30 s, 1, 2, 4… up to 30 min, and at once when the app opens, the network returns, or you sign in. One bad part never blocks the others.
+- The copy on the phone is deleted only after the server confirms the file. Sending the same part twice never makes a second row or file.
+- Status on the Meeting page and in the task pane:
+  - `⬆ Uploading 4 of 11` on the device that holds the parts, with the last error, **Retry upload** and **💾 Save audio to phone** (saved to Documents/TactNote).
+  - `⚠ 3 of 11 parts uploaded · 62 min missing` everywhere else, with "Open TactNote on the device you recorded with".
+- **Transcribe available parts** joins only the uploaded parts. It marks the gap with clock times ("Audio missing 10:14–11:16") in the transcript, summary and Doc. When the missing parts arrive later, the full transcript is rebuilt by itself (or press **Rebuild full transcript**). Finished parts are not transcribed again.
+- Transcribe always tells you what happened: started, already done, parts missing, or the exact error.
+- Sign-out and Delete warn you when parts have not uploaded yet.
+- **Android limit:** Android pauses the app when it is in the background or the screen is off, so uploads continue only while TactNote is open. While parts are waiting, the app keeps the screen on.
+
+## APK updates without uninstalling (one-time setup)
+1. In the repo, click **Code → Codespaces → Create codespace on main**.
+2. In its terminal run:
+   `keytool -genkeypair -v -keystore tactnote.keystore -storepass android -alias androiddebugkey -keypass android -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=TactNote,O=Ajmeroli,C=IN" && base64 -w0 tactnote.keystore > ks.txt`
+3. Open `ks.txt`, copy all of it. Repo **Settings → Secrets and variables → Actions → New repository secret**: name `ANDROID_KEYSTORE_B64`, value = the copied text.
+4. Download `tactnote.keystore` and keep it safe. Do NOT commit it. Then delete the codespace.
+5. Every build after this is signed with the same key, so new APKs install over the old one. **The first build with the key still needs ONE uninstall** (the old app was signed with a random key). Before you uninstall, make sure the Meeting page shows nothing as "Uploading".
+
 ## Themes
 Settings → **Theme:** Leather or Glassy, each with Dark/Light mode (also the switch at the top right) and its own colour choices.
 

@@ -1,0 +1,9 @@
+{
+  "appId": "com.ajmeroli.taskpulse",
+  "appName": "TactNote",
+  "webDir": "docs",
+  "android": { "allowMixedContent": false },
+  "plugins": {
+    "LocalNotifications": { "iconColor": "#7C9CFF" }
+  }
+}
