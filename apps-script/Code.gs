@@ -15,7 +15,7 @@ var SHEETS = {
   Tasks:      ['TaskID','Task','Category','Priority','Date','ReminderTime','Deadline','People','Status','CompletedOn','TotalMinutes','Notes','CreatedOn','UpdatedOn','Owner'],
   StatusLog:  ['Timestamp','TaskID','Task','FromStatus','ToStatus','Owner'],
   TimeLog:    ['LogID','TaskID','Task','Category','Date','Start','End','Minutes','Source','Note','Owner'],
-  Recordings: ['RecID','TaskID','Task','Date','Start','End','Minutes','FileName','FileUrl','Owner','Group','Part','Parts','Offset','TStatus','TJsonId','TDocUrl','TSummary','TFinalId'],
+  Recordings: ['RecID','TaskID','Task','Date','Start','End','Minutes','FileName','FileUrl','Owner','Group','Part','Parts','Offset','TStatus','TJsonId','TDocUrl','TSummary','TFinalId','Device','MeetEnd','TJoin','TJoinedParts'],
   People:     ['Name','Active','Owner'],
   Categories: ['Name','Active','Owner'],
   Users:      ['Username','Name','Role','Active','Email','Salt','PassHash','CreatedOn','LastLogin']
@@ -93,7 +93,7 @@ function dailyEmail() {
       return '<tr><td>' + esc(t.Task) + '</td><td>' + esc(t.Category) + '</td><td>' + esc(t.Status) + '</td><td style="color:' + (od ? '#dc2626' : '#111') + '">' + (t.Deadline || '-') + (od ? ' (OVERDUE)' : '') + '</td><td>' + esc(t.People) + '</td></tr>';
     }).join('');
     MailApp.sendEmail({ to: u.Email, subject: 'TactNote — ' + open.length + ' pending task(s) · ' + today,
-      htmlBody: '<p>Hi ' + esc(u.Name || u.Username) + ',</p><table border="1" cellpadding="6" style="border-collapse:collapse;font-family:Arial;font-size:13px"><tr style="background:#1f2937;color:#fff"><th>Task</th><th>Category</th><th>Status</th><th>Deadline</th><th>People</th></tr>' + rows + '</table><p style="color:#bbb;font-size:9px">Created by Ajmeroli for SSKL</p>' });
+      htmlBody: '<p>Hi ' + esc(u.Name || u.Username) + ',</p><table border="1" cellpadding="6" style="border-collapse:collapse;font-family:Arial;font-size:13px"><tr style="background:#1f2937;color:#fff"><th>Task</th><th>Category</th><th>Status</th><th>Deadline</th><th>People</th></tr>' + rows + '</table><p style="color:#bbb;font-size:9px">Created by Ajmeroli</p>' });
   });
 }
 
@@ -117,13 +117,14 @@ function doPost(e) {
         case 'batch':          out = (d.ops || []).map(function (op) { return runOp(me, op); }); break;
         case 'sync':           (d.ops || []).forEach(function (op) { runOp(me, op); }); out = bootstrap(me); break;   // save + refresh in one trip
         case 'deleteMeeting':  out = deleteMeeting(me, d); break;
+        case 'setParts':       out = setParts(me, d); break;
         case 'uploadRec':      out = uploadRec(me, d); break;
         case 'changePassword': out = changePassword(me, d); break;
         case 'listUsers':      admin(me); out = listUsers(); break;
         case 'saveUser':       admin(me); out = saveUser(me, d); break;
         case 'setGeminiKey':   admin(me); PropertiesService.getScriptProperties().setProperty('GEMINI_KEY', String(d.key || '').trim()); out = testGemini(); break;
         case 'getTranscript':  out = getTranscript(me, d.Group); break;
-        case 'retryTranscript':out = retryTranscript(me, d.Group); break;
+        case 'retryTranscript':out = retryTranscript(me, d.Group, d.mode); break;
         default: out = runOp(me, req);
       }
       return json({ ok: true, result: out });
@@ -138,6 +139,7 @@ function runOp(me, op) {
     case 'addTime':     return addTime(me, d);
     case 'saveMasters': return saveMasters(me, d);
     case 'uploadRec':   return uploadRec(me, d);
+    case 'setParts':    return setParts(me, d);
   }
   throw new Error('Unknown action ' + op.action);
 }
@@ -291,18 +293,38 @@ function saveMasters(me, d) {
   });
   return true;
 }
+/** Save one recorded part. Safe to call again for the same part: it never makes a second row or file. */
 function uploadRec(me, r) {
-  var sh = sheet('Recordings'), existing = findRow(sh, r.RecID);
-  if (existing) return { RecID: r.RecID, FileUrl: sh.getRange(existing, SHEETS.Recordings.indexOf('FileUrl') + 1).getValue() };
+  var sh = sheet('Recordings'), h = SHEETS.Recordings;
+  r.Group = r.Group || r.RecID; r.Part = Number(r.Part) || 1; r.Parts = Number(r.Parts) || 0;
+  var all = readObjects('Recordings');
+  var same = all.filter(function (x) { return x.Owner === me.user && (x.RecID === r.RecID || (x.Group === r.Group && Number(x.Part) === r.Part)); })[0];
+  if (same && same.FileUrl) {
+    if (r.Parts) setParts(me, { Group: r.Group, Parts: r.Parts, MeetEnd: r.MeetEnd });
+    return { RecID: same.RecID, FileUrl: same.FileUrl, TStatus: same.TStatus, dup: true };
+  }
   var folder = DriveApp.getFolderById(PropertiesService.getScriptProperties().getProperty('FOLDER_ID'));
   var file = folder.createFile(Utilities.newBlob(Utilities.base64Decode(r.base64), r.mime || 'audio/webm', me.user + '_' + r.FileName));
   r.FileUrl = file.getUrl(); r.Owner = me.user;
-  r.Group = r.Group || r.RecID; r.Part = r.Part || 1; r.Parts = r.Parts || 1;
   r.TStatus = (r.transcribe && geminiKey()) ? 'Queued' : '';
-  delete r.TJsonId; delete r.TDocUrl; delete r.TSummary; delete r.TFinalId;
-  sh.appendRow(SHEETS.Recordings.map(function (k) { return r[k] == null ? '' : String(r[k]); }));
+  ['TJsonId', 'TDocUrl', 'TSummary', 'TFinalId', 'TJoin', 'TJoinedParts'].forEach(function (k) { delete r[k]; });
+  if (same) setRec(same.RecID, { FileUrl: r.FileUrl, TStatus: r.TStatus });            // row existed without audio
+  else sh.appendRow(h.map(function (k) { return r[k] == null ? '' : String(r[k]); }));
+  if (r.Parts) setParts(me, { Group: r.Group, Parts: r.Parts, MeetEnd: r.MeetEnd });
   if (r.TStatus === 'Queued') scheduleTranscripts(5);
   return { RecID: r.RecID, FileUrl: r.FileUrl, TStatus: r.TStatus };
+}
+
+/** Total number of parts (known only when recording stops) + meeting end time, on every part of the meeting. */
+function setParts(me, d) {
+  var n = Number(d.Parts) || 0; if (!n) return false;
+  readObjects('Recordings').forEach(function (x) {
+    if (x.Owner !== me.user || x.Group !== d.Group) return;
+    var f = {}; if (Number(x.Parts) !== n) f.Parts = n; if (d.MeetEnd && x.MeetEnd !== d.MeetEnd) f.MeetEnd = d.MeetEnd;
+    if (Object.keys(f).length) setRec(x.RecID, f);
+  });
+  scheduleTranscripts(5);
+  return true;
 }
 
 
@@ -314,7 +336,7 @@ function geminiKey() { return PropertiesService.getScriptProperties().getPropert
 
 function ensureSchema() {
   var p = PropertiesService.getScriptProperties();
-  if (p.getProperty('SCHEMA') === '3') return;
+  if (p.getProperty('SCHEMA') === '4') return;
   var ss = SpreadsheetApp.getActiveSpreadsheet();
   Object.keys(SHEETS).forEach(function (name) {
     var sh = ss.getSheetByName(name); if (!sh) return;
@@ -324,7 +346,7 @@ function ensureSchema() {
     sh.getRange(2, 1, sh.getMaxRows() - 1, h.length).setNumberFormat('@');
   });
   if (!p.getProperty('TFOLDER_ID')) p.setProperty('TFOLDER_ID', DriveApp.createFolder('TactNote Transcripts').getId());
-  p.setProperty('SCHEMA', '3');
+  p.setProperty('SCHEMA', '4');
 }
 
 function scheduleTranscripts(sec) {
@@ -334,6 +356,7 @@ function scheduleTranscripts(sec) {
 
 /** Background worker (time trigger). Runs ~4 minutes, then reschedules itself if work is left. */
 function processTranscripts() {
+  ensureSchema();
   ScriptApp.getProjectTriggers().forEach(function (t) { if (t.getHandlerFunction() === 'processTranscripts') ScriptApp.deleteTrigger(t); });
   var t0 = Date.now();
   while (Date.now() - t0 < 3.5 * 60 * 1000) {
@@ -341,7 +364,7 @@ function processTranscripts() {
     if (!job) break;
     try {
       if (job.kind === 'part') { var res = transcribePart(job.rec); var f = jsonFile(job.rec.Group + '_part' + job.rec.Part, res); setRec(job.rec.RecID, { TStatus: 'Done', TJsonId: f.getId() }); }
-      else finalizeGroup(job.group);
+      else finalizeGroup(job.group, job.partial);
     } catch (e) {
       var msg = String(e && e.message || e).slice(0, 180);
       if (job.kind === 'part') setRec(job.rec.RecID, { TStatus: 'Failed: ' + msg });
@@ -351,7 +374,10 @@ function processTranscripts() {
   if (claim(true)) scheduleTranscripts(60);   // more left → continue in a minute (also respects free-tier rate limits)
 }
 
-/** Next unit of work: a queued part, or a meeting whose parts are all done but not yet joined. peek=true only checks. */
+/** Next unit of work: a queued part, or a meeting ready to be joined. peek=true only checks.
+    Full join: every part 1..Parts is on the server and transcribed.
+    Partial join: user asked for it (TJoin=partial) — joins what is there and marks the gaps.
+    Rebuild: a partial transcript exists and more parts have since arrived and been transcribed. */
 function claim(peek) {
   var lock = LockService.getScriptLock(); lock.waitLock(20000);
   try {
@@ -360,17 +386,31 @@ function claim(peek) {
       .sort(function (a, b) { return (a.Group + pad3(a.Part)) < (b.Group + pad3(b.Part)) ? -1 : 1; })[0];
     if (part) { if (!peek) setRec(part.RecID, { TStatus: 'Processing' }); return { kind: 'part', rec: part }; }
     var groups = {};
-    all.forEach(function (r) { if (r.Group && r.TStatus) (groups[r.Group] = groups[r.Group] || []).push(r); });
+    all.forEach(function (r) { if (r.Group && (r.TStatus || r.TJsonId)) (groups[r.Group] = groups[r.Group] || []).push(r); });
     for (var g in groups) {
-      var rows = groups[g].sort(function (a, b) { return Number(a.Part) - Number(b.Part); });
-      var parts = Number(rows[0].Parts) || rows.length;
-      if (rows.length >= parts && rows.every(function (r) { return r.TStatus === 'Done'; }) && !rows[0].TFinalId) {
-        if (!peek) setRec(rows[0].RecID, { TStatus: 'Joining' });
-        return { kind: 'final', group: rows };
+      var st = groupState(groups[g]);
+      if (!st.allDone || st.busy) continue;
+      var full = st.total > 0 && st.present === st.total && (!st.head.TFinalId || st.joined < st.total);
+      var partial = st.head.TJoin === 'partial' && st.present > 0 && (!st.head.TFinalId || st.joined !== st.present);
+      if (full || partial) {
+        if (!peek) setRec(st.rows[0].RecID, { TStatus: 'Joining' });
+        return { kind: 'final', group: st.rows, partial: !full };
       }
     }
     return null;
   } finally { lock.releaseLock(); }
+}
+/** Facts about one meeting's rows (sorted by part). */
+function groupState(rows) {
+  rows = rows.slice().sort(function (a, b) { return Number(a.Part) - Number(b.Part); });
+  var total = 0, parts = {};
+  rows.forEach(function (r) { total = Math.max(total, Number(r.Parts) || 0); parts[Number(r.Part) || 1] = 1; });
+  var head = rows.filter(function (r) { return r.TFinalId || r.TJoin; })[0] || rows[0];
+  var present = Object.keys(parts).length;
+  var joined = Number(head.TJoinedParts) || (head.TFinalId ? (total || present) : 0);   // transcripts made before this update were complete
+  return { rows: rows, head: head, total: total, present: present, joined: joined,
+    allDone: rows.every(function (r) { return r.TStatus === 'Done' && r.TJsonId; }),
+    busy: rows.some(function (r) { return /Queued|Processing|Joining/.test(r.TStatus); }) };
 }
 function pad3(n) { return ('00' + n).slice(-3); }
 
@@ -399,41 +439,82 @@ function transcribePart(rec) {
   } finally { try { UrlFetchApp.fetch('https://generativelanguage.googleapis.com/v1beta/' + gf.name + '?key=' + key, { method: 'delete', muteHttpExceptions: true }); } catch (e) {} }
 }
 
-function finalizeGroup(rows) {
-  var key = geminiKey(), lines = [], langs = {};
-  rows.forEach(function (r) {
-    var j = JSON.parse(DriveApp.getFileById(r.TJsonId).getBlob().getDataAsString());
-    (j.languages || []).forEach(function (l) { langs[l] = 1; });
-    (j.transcript || []).forEach(function (t) { lines.push({ speaker: t.speaker || '', time: shiftTime(t.time, j.offset || 0), text: t.text || '' }); });
-  });
-  var text = lines.map(function (l) { return '[' + l.time + '] ' + l.speaker + ': ' + l.text; }).join('\n');
+function finalizeGroup(rows, partial) {
+  var key = geminiKey(), lines = [], langs = {}, st = groupState(rows);
+  rows = st.rows;
+  var byPart = {}; rows.forEach(function (r) { byPart[Number(r.Part) || 1] = r; });
+  var total = Math.max(st.total, Number(rows[rows.length - 1].Part) || 1);
+  var startMin = clockMin(rows[0].Start) - Math.round((Number(rows[0].Offset) || 0) / 60);     // meeting start (clock)
+  var meetEnd = rows.map(function (r) { return r.MeetEnd; }).filter(String)[0] || meetingEndFromTimeLog(rows, startMin);
+  var gaps = [];
+  for (var k = 1; k <= total; k++) {
+    var r = byPart[k];
+    if (r) {
+      var j = JSON.parse(DriveApp.getFileById(r.TJsonId).getBlob().getDataAsString());
+      (j.languages || []).forEach(function (l) { langs[l] = 1; });
+      (j.transcript || []).forEach(function (t) { lines.push({ speaker: t.speaker || '', time: shiftTime(t.time, j.offset || 0), text: t.text || '' }); });
+      continue;
+    }
+    var m = k; while (m + 1 <= total && !byPart[m + 1]) m++;                                   // run of missing parts k..m
+    var from = byPart[k - 1] ? byPart[k - 1].End : minClock(startMin + (k - 1) * 8);
+    var to = byPart[m + 1] ? byPart[m + 1].Start : (meetEnd || '');
+    var label = 'Audio missing ' + from + '–' + (to || 'end of meeting') + ' (part' + (k === m ? ' ' + k : 's ' + k + '–' + m) + ' of ' + total + ' not uploaded)';
+    gaps.push({ from: from, to: to, parts: k === m ? String(k) : k + '–' + m, label: label });
+    lines.push({ speaker: '', time: minClockElapsed(clockMin(from) - startMin), text: '⚠ ' + label, gap: true });
+    k = m;
+  }
+  var text = lines.map(function (l) { return '[' + l.time + '] ' + (l.gap ? '' : l.speaker + ': ') + l.text; }).join('\n');
   var meta = { summary: '', decisions: [], action_items: [] };
-  if (text.trim()) {
+  if (lines.some(function (l) { return !l.gap; })) {
     meta = geminiJSON(key, [{ text:
       'Below is the English transcript of a business meeting at a South Indian fashion retail company (topic: "' + rows[0].Task + '"). ' +
+      (gaps.length ? 'IMPORTANT: parts of the audio are missing (' + gaps.map(function (g) { return g.from + '–' + (g.to || 'end'); }).join(', ') + '). Summarise only what is in the transcript and start the summary with "Partial: audio missing ' + gaps.map(function (g) { return g.from + '–' + (g.to || 'end'); }).join(', ') + '." ' : '') +
       'Write: a 3–6 sentence summary; the decisions made; and the action items (who does what, by when, if said). Use only what is in the transcript.\n' +
       'Return JSON only: {"summary":"…","decisions":["…"],"action_items":[{"task":"…","owner":"…","due":"…"}]}\n\nTRANSCRIPT:\n' + text.slice(0, 400000) }]);
   }
-  var full = { task: rows[0].Task, date: rows[0].Date, start: rows[0].Start, end: rows[rows.length - 1].End,
+  var present = rows.length;
+  var full = { task: rows[0].Task, date: rows[0].Date, start: minClock(startMin), end: meetEnd || rows[rows.length - 1].End,
     minutes: rows.reduce(function (s, r) { return s + (Number(r.Minutes) || 0); }, 0), languages: Object.keys(langs),
+    partial: gaps.length > 0, partsTotal: total, partsIncluded: present, gaps: gaps,
     summary: meta.summary || '', decisions: meta.decisions || [], action_items: meta.action_items || [], transcript: lines };
+  if (full.partial && full.summary && full.summary.indexOf('Partial') !== 0) full.summary = 'Partial: ' + gaps.map(function (g) { return g.label; }).join('; ') + '. ' + full.summary;
+  // replace an earlier (partial) transcript of this meeting
+  var old = st.head;
+  if (old.TFinalId) { try { DriveApp.getFileById(old.TFinalId).setTrashed(true); } catch (e) {} }
+  var oldDoc = (String(old.TDocUrl || '').match(/[-\w]{25,}/) || [])[0]; if (oldDoc) { try { DriveApp.getFileById(oldDoc).setTrashed(true); } catch (e) {} }
+  rows.forEach(function (r) { if (r.RecID !== rows[0].RecID && (r.TFinalId || r.TDocUrl || r.TJoin || r.TSummary)) setRec(r.RecID, { TFinalId: '', TDocUrl: '', TJoin: '', TJoinedParts: '', TSummary: '' }); });
   var jf = jsonFile(rows[0].Group + '_final', full);
-  var doc = DocumentApp.create('Meeting transcript – ' + rows[0].Task + ' – ' + rows[0].Date);
+  var doc = DocumentApp.create('Meeting transcript – ' + rows[0].Task + ' – ' + rows[0].Date + (full.partial ? ' (partial)' : ''));
   var b = doc.getBody();
   b.appendParagraph(rows[0].Task).setHeading(DocumentApp.ParagraphHeading.TITLE);
-  b.appendParagraph(rows[0].Date + '  ' + full.start + '–' + full.end + '  ·  ' + full.minutes + ' min  ·  Spoken: ' + (full.languages.join(', ') || '-') + '  ·  Translated to English by AI. Check names and numbers.');
+  b.appendParagraph(rows[0].Date + '  ' + full.start + '–' + full.end + '  ·  ' + full.minutes + ' min recorded  ·  Spoken: ' + (full.languages.join(', ') || '-') + '  ·  Translated to English by AI. Check names and numbers.');
+  if (full.partial) b.appendParagraph('⚠ Partial transcript: ' + present + ' of ' + total + ' parts. ' + gaps.map(function (g) { return g.label; }).join('; ') + '.').editAsText().setForegroundColor('#b45309').setBold(true);
   b.appendParagraph('Summary').setHeading(DocumentApp.ParagraphHeading.HEADING2); b.appendParagraph(full.summary || '-');
   b.appendParagraph('Decisions').setHeading(DocumentApp.ParagraphHeading.HEADING2);
   (full.decisions.length ? full.decisions : ['-']).forEach(function (x) { b.appendListItem(String(x)); });
   b.appendParagraph('Action items').setHeading(DocumentApp.ParagraphHeading.HEADING2);
   (full.action_items.length ? full.action_items : [{ task: '-' }]).forEach(function (a) { b.appendListItem(a.task + (a.owner ? ' — ' + a.owner : '') + (a.due ? ' (by ' + a.due + ')' : '')); });
   b.appendParagraph('Transcript').setHeading(DocumentApp.ParagraphHeading.HEADING2);
-  lines.forEach(function (l) { var p = b.appendParagraph('[' + l.time + '] ' + (l.speaker ? l.speaker + ': ' : '') + l.text); if (l.speaker) p.editAsText().setBold(0, l.time.length + 2 + l.speaker.length, true); });
-  b.appendParagraph('Created by Ajmeroli for SSKL').editAsText().setFontSize(7).setForegroundColor('#bbbbbb');
+  lines.forEach(function (l) {
+    var p = b.appendParagraph('[' + l.time + '] ' + (l.speaker ? l.speaker + ': ' : '') + l.text);
+    if (l.gap) p.editAsText().setItalic(true).setForegroundColor('#b45309');
+    else if (l.speaker) p.editAsText().setBold(0, l.time.length + 2 + l.speaker.length, true);
+  });
+  b.appendParagraph('Created by Ajmeroli').editAsText().setFontSize(7).setForegroundColor('#bbbbbb');
   doc.saveAndClose();
   var folder = DriveApp.getFolderById(PropertiesService.getScriptProperties().getProperty('TFOLDER_ID'));
   DriveApp.getFileById(doc.getId()).moveTo(folder);
-  setRec(rows[0].RecID, { TStatus: 'Done', TFinalId: jf.getId(), TDocUrl: doc.getUrl(), TSummary: String(full.summary || '').slice(0, 1500) });
+  setRec(rows[0].RecID, { TStatus: 'Done', TFinalId: jf.getId(), TDocUrl: doc.getUrl(), TSummary: String(full.summary || '').slice(0, 1500),
+    TJoinedParts: String(present), TJoin: full.partial ? 'partial' : '' });
+}
+function clockMin(hhmm) { var p = String(hhmm || '0:0').split(':'); return (Number(p[0]) || 0) * 60 + (Number(p[1]) || 0); }
+function minClock(m) { m = ((Math.round(m) % 1440) + 1440) % 1440; return ('0' + Math.floor(m / 60)).slice(-2) + ':' + ('0' + (m % 60)).slice(-2); }
+function minClockElapsed(m) { m = Math.max(0, Math.round(m)); var h = Math.floor(m / 60); return (h ? h + ':' : '') + ('0' + (m % 60)).slice(-2) + ':00'; }
+/** Meeting end time for meetings recorded before MeetEnd existed: the "Recorded meeting" time-log entry. */
+function meetingEndFromTimeLog(rows, startMin) {
+  var r0 = rows[0], start = minClock(startMin);
+  var l = readObjects('TimeLog').filter(function (x) { return x.Owner === r0.Owner && x.TaskID === r0.TaskID && x.Source === 'meeting' && x.Date === r0.Date && x.Start === start; })[0];
+  return l ? l.End : '';
 }
 
 /** Delete part of a meeting. what = 'audio' | 'transcript' | 'all'. Never touches Tasks or TimeLog.
@@ -453,24 +534,51 @@ function deleteMeeting(me, d) {
   });
   var sh = sheet('Recordings');
   if (what === 'all') rows.map(function (x) { return x.row; }).sort(function (a, b) { return b - a; }).forEach(function (rw) { sh.deleteRow(rw); });
-  else rows.forEach(function (x) { setRec(x.r.RecID, what === 'audio' ? { FileUrl: '' } : { TStatus: '', TJsonId: '', TDocUrl: '', TSummary: '', TFinalId: '' }); });
+  else rows.forEach(function (x) { setRec(x.r.RecID, what === 'audio' ? { FileUrl: '' } : { TStatus: '', TJsonId: '', TDocUrl: '', TSummary: '', TFinalId: '', TJoin: '', TJoinedParts: '' }); });
   return { deleted: rows.length, what: what };
 }
 
 function getTranscript(me, group) {
-  var r = readObjects('Recordings').filter(function (x) { return x.Owner === me.user && x.Group === group && x.TFinalId; })[0];
+  var r = readObjects('Recordings').filter(function (x) { return x.Owner === me.user && (x.Group === group || x.RecID === group) && x.TFinalId; })[0];
   if (!r) throw new Error('Transcript not ready yet');
   return JSON.parse(DriveApp.getFileById(r.TFinalId).getBlob().getDataAsString());
 }
-function retryTranscript(me, group) {
-  if (!geminiKey()) throw new Error('Admin has not added the Gemini API key yet');
+/** Transcribe button. Always returns { state, message } the app shows to the user — never fails silently.
+    mode: 'full' (default) | 'partial' (join only the uploaded parts and mark the gaps) */
+function retryTranscript(me, group, mode) {
+  if (!geminiKey()) throw new Error('Transcription is not set up: the admin must add the Gemini API key in Settings.');
   var rows = readObjects('Recordings').filter(function (x) { return x.Owner === me.user && (x.Group === group || x.RecID === group); });
-  rows.forEach(function (r) {
-    if (r.TJsonId) { if (r.TStatus !== 'Done') setRec(r.RecID, { TStatus: 'Done' }); }      // part already transcribed → only re-join
-    else setRec(r.RecID, { TStatus: 'Queued', Group: r.Group || r.RecID, Part: r.Part || 1, Parts: r.Parts || 1 });
+  if (!rows.length) throw new Error('This meeting is not on the server yet. Open TactNote on the device you recorded with so it can upload.');
+  rows.forEach(function (r) { if (!r.Group) { r.Group = r.RecID; setRec(r.RecID, { Group: r.RecID, Part: r.Part || 1 }); } });
+  var st = groupState(rows);
+  if (st.busy) {
+    var dn = st.rows.filter(function (r) { return r.TJsonId; }).length;
+    return { state: 'busy', message: 'Already transcribing: ' + dn + ' of ' + st.present + ' parts done. It continues by itself.' };
+  }
+  if (!st.total) { st.total = Number(st.rows[st.rows.length - 1].Part) || st.present; setParts(me, { Group: st.rows[0].Group, Parts: st.total }); }
+  var missing = st.total - st.present;
+  if (missing > 0 && mode !== 'partial') {
+    return { state: 'missing', present: st.present, total: st.total,
+      message: 'Only ' + st.present + ' of ' + st.total + ' parts are on the server. Open TactNote on the device you recorded with to upload the rest, or choose "Transcribe available parts".' };
+  }
+  var queued = 0, noAudio = 0;
+  st.rows.forEach(function (r) {
+    if (r.TJsonId) { if (r.TStatus !== 'Done') setRec(r.RecID, { TStatus: 'Done' }); }
+    else if (r.FileUrl) { setRec(r.RecID, { TStatus: 'Queued' }); queued++; }
+    else noAudio++;
   });
+  if (noAudio && !queued && st.rows.every(function (r) { return !r.TJsonId; })) throw new Error('The audio for this meeting was deleted, so it cannot be transcribed.');
+  var wantPartial = mode === 'partial' && missing > 0;
+  var target = wantPartial ? st.present : st.total;                       // parts the finished transcript should contain
+  if (!queued && st.head.TFinalId && st.joined === target) {
+    return { state: 'done', message: wantPartial ? 'The partial transcript already includes all ' + st.present + ' uploaded parts.' : 'The transcript is already complete.' };
+  }
+  if (wantPartial) setRec(st.rows[0].RecID, { TJoin: 'partial' });
+  else if (st.head.TJoin === 'partial') setRec(st.head.RecID, { TJoin: '' });
   scheduleTranscripts(5);
-  return true;
+  var what = queued ? 'Transcribing ' + queued + ' part' + (queued > 1 ? 's' : '') : 'Joining the parts';
+  return { state: 'started', queued: queued,
+    message: what + (missing > 0 ? ' (' + st.present + ' of ' + st.total + ' parts; missing audio will be marked)' : '') + '. This usually takes 2–10 minutes.' };
 }
 
 /* ---------- Gemini REST helpers ---------- */
