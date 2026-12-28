@@ -616,6 +616,17 @@ body.light .tpm{background:rgba(255,255,255,.35)}
 .ib.mic.live{background:linear-gradient(135deg,#ff6b81,#e23b5a)!important;color:#fff;border-color:transparent;animation:pulse 1.6s infinite}
 .ib.mic.live .micT{display:inline}
 body.light .ib.mic{color:#d1374f}body.light .ib.mic.live{color:#fff}
+
+/* status lines + tagline */
+.chips2{display:flex;flex-wrap:wrap;gap:6px;justify-content:flex-end}
+.mnote{font-size:12.5px;color:var(--mute);margin-top:6px;line-height:1.45}
+.mnote .errl{color:#ffb3bf}.mnote .trmsg{color:var(--txt)}
+body.light .mnote .errl{color:#a3241a}
+.tl.gapl{color:#ffd79a;font-style:italic;background:rgba(255,181,71,.1);border-radius:8px;padding:8px 10px;margin:4px 0}
+body.light .tl.gapl{color:#8a5200}
+.warnline.gapw{background:rgba(255,107,129,.12);border-color:rgba(255,107,129,.4)}
+.wm{z-index:500!important;pointer-events:none;user-select:none}
+@media print{.wm{display:block!important;position:fixed;right:6px;bottom:2px;color:#c8c8c8!important;font-size:6.5px}}
 </style>
 </head>
 <body class="locked th-leather">
@@ -812,7 +823,7 @@ body.light .ib.mic{color:#d1374f}body.light .ib.mic.live{color:#fff}
 <div id="congrats"></div>
 <div id="recPill" class="glass"><span class="rd"></span><b id="recPillT">00:00</b><span id="recPillN"></span><button id="recPillStop">⏹ Stop</button></div>
 <div id="dim"><div><span class="rd"></span>Recording<b id="dimT">00:00</b>Screen dimmed to save battery · double-tap to wake</div></div>
-<div class="wm">Created by Ajmeroli for SSKL</div>
+<div class="wm">Created by Ajmeroli</div>
 
 <script>
 /* ================= TactNote · Created by Ajmeroli for SSKL ================= */
@@ -852,19 +863,25 @@ const native=()=>!!(window.Capacitor&&Capacitor.isNativePlatform&&Capacitor.isNa
 function toast(m,ms=2400){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('on'),ms)}
 
 /* ================= SYNC ================= */
-async function rawCall(url,payload){
+async function rawCall(url,payload,ms){
   if(!/^https:\/\/script\.google\.com\/macros\/s\/.+\/exec$/.test(url||''))throw new Error('Server URL must look like https://script.google.com/macros/s/…/exec (Apps Script → Deploy → Manage deployments → Web app URL)');
   let txt;
-  try{const r=await fetch(url,{method:'POST',redirect:'follow',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(payload)});txt=await r.text()}
-  catch(e){throw new Error(navigator.onLine?'Could not reach the server. Check the deployment access is "Anyone".':'You are offline.')}
+  const ctl=window.AbortController?new AbortController():null,lim=ms||60000,tm=ctl&&setTimeout(()=>ctl.abort(),lim);
+  try{const r=await fetch(url,{method:'POST',redirect:'follow',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(payload),signal:ctl&&ctl.signal});txt=await r.text()}
+  catch(e){if(e&&e.name==='AbortError')throw new Error('No reply from the server after '+Math.round(lim/1000)+'s (weak network, or the phone paused the app)');
+    throw new Error(navigator.onLine?'Could not reach the server. Check the deployment access is "Anyone".':'You are offline.')}
+  finally{tm&&clearTimeout(tm)}
   try{return JSON.parse(txt)}catch(e){
     if(/accounts\.google|ServiceLogin|Sign in/i.test(txt))throw new Error('Google asked for sign-in → deployment access must be "Anyone".');
     if(/doPost|Script function not found/i.test(txt))throw new Error('Deployed script is old/empty → Deploy → Manage deployments → Edit → Version: New version.');
     throw new Error('Server returned a page, not data: '+txt.replace(/<[^>]+>/g,' ').replace(/\s+/g,' ').slice(0,140))}
 }
-async function api(action,data){
-  const j=await rawCall(CFG.apiUrl,{session:SESSION&&SESSION.token,action,data});
-  if(!j.ok){if(j.error==='SESSION_EXPIRED'){forceLogout('Your session ended. Please sign in again.');throw new Error('Signed out')}throw new Error(j.error||'Server error')}
+async function api(action,data,ms){
+  const j=await rawCall(CFG.apiUrl,{session:SESSION&&SESSION.token,action,data},ms);
+  if(!j.ok){if(j.error==='SESSION_EXPIRED'){
+      if(REC){SESSION.expired=true;throw new Error('Session ended. Sign in again after the recording; nothing is lost.')}   // never cut a recording
+      forceLogout('Your session ended. Please sign in again.');throw new Error('Signed out')}
+    throw new Error(j.error||'Server error')}
   return j.result;
 }
 function setSync(state,txt){$('#syncDot').className='dot '+state;$('#syncTxt').textContent=txt}
@@ -1127,23 +1144,18 @@ function renderMeet(){
     const groups=Object.values(G).map(x=>{x.parts.sort((a,b)=>(+a.Part||1)-(+b.Part||1));return x}).sort((a,b)=>(b.parts[0].Date+b.parts[0].Start)<(a.parts[0].Date+a.parts[0].Start)?-1:1);
     $('#recCount').textContent=groups.length?groups.length+(groups.length>1?' meetings':' meeting'):'';
     let busy=false;
-    $('#recList').innerHTML=groups.map(x=>{const P=x.parts,p1=P[0],last=P[P.length-1],mins=P.reduce((s,r)=>s+(+r.Minutes||0),0);
-      const nParts=+p1.Parts||P.length,done=P.filter(r=>r.TStatus==='Done'||r.TJsonId).length,fail=P.find(r=>/^Failed/.test(r.TStatus||''));
-      let st='',btns='';
-      if(P.some(r=>r.pending)){st='<span class="tst up">⬆ Uploading…</span>'}
-      else if(p1.TDocUrl){st='<span class="tst ok">✓ Transcript</span>';btns=`<button class="go" data-tv="${esc(x.g)}">View transcript</button><a href="${esc(p1.TDocUrl)}" target="_blank">Google Doc ↗</a>`}
-      else if(fail){st=`<span class="tst bad" title="${esc(fail.TStatus)}">⚠ Failed</span>`;btns=`<button data-tr="${esc(x.g)}">↻ Retry</button><span class="mini">${esc(fail.TStatus.replace(/^Failed:\s*/,'').slice(0,90))}</span>`}
-      else if(P.some(r=>/Queued|Processing|Joining/.test(r.TStatus||''))){busy=true;st=`<span class="tst run">Transcribing ${p1.TStatus==='Joining'?'· joining':done+'/'+nParts}</span>`;btns=`<button data-tr="${esc(x.g)}" title="Use only if stuck for a long time">↻</button>`}
-      else if(S.transcribeReady&&P.some(r=>r.FileUrl)){btns=`<button data-tr="${esc(x.g)}">✍ Transcribe</button>`}
-      const audio=P.length>1?'':P.map((r,i)=>localUrls[r.RecID]?`<audio controls src="${localUrls[r.RecID]}" style="width:100%;height:32px;margin-top:6px"></audio>`:'').join('');
-      const links=P.filter(r=>r.FileUrl).map((r,i)=>`<a href="${esc(r.FileUrl)}" target="_blank">🎧 ${P.length>1?'Part '+(i+1):'Audio'} ↗</a>`).join('')||(P.some(r=>r.pending)?'':'<span class="mini">🎧 audio deleted</span>');
-      const hasAudio=P.some(r=>r.FileUrl||r.pending),hasTr=P.some(r=>r.TJsonId||r.TFinalId||r.TDocUrl||r.TSummary);
-      const del=P.some(r=>r.pending)?'':`<select class="delsel" data-del="${esc(x.g)}" title="Delete"><option value="">🗑 Delete…</option><option value="audio" ${hasAudio?'':'disabled'}>Recording (audio) only</option><option value="transcript" ${hasTr?'':'disabled'}>Transcript only</option><option value="all">Entire meeting</option></select>`;
-      return`<div class="mtg"><div class="hd"><span style="font-size:20px">🎙️</span><div style="flex:1;min-width:0"><div style="font-weight:600">${esc(p1.Task)}</div><div class="mini">${esc(fmtD(p1.Date))} · ${esc(p1.Start)}–${esc(last.End)} · ${fmtMin(mins)}</div></div>${st}</div>
-        ${p1.TSummary?`<div class="sum">${esc(p1.TSummary)}</div>`:''}${audio}<div class="ln">${btns}${links}${del}</div></div>`}).join('')||'<div class="mini">No recordings yet.</div>';
+    $('#recList').innerHTML=groups.map(x=>{const v=meetStatusHTML(x,'meet'),m=v.m,P=m.P,p1=P[0];
+      if(m.busy)busy=true;
+      const audio=P.length>1?'':P.map(r=>localUrls[r.RecID]?`<audio controls src="${localUrls[r.RecID]}" style="width:100%;height:32px;margin-top:6px"></audio>`:'').join('');
+      const links=m.srv.filter(r=>r.FileUrl).map(r=>`<a href="${esc(r.FileUrl)}" target="_blank">🎧 ${P.length>1?'Part '+(+r.Part||1):'Audio'} ↗</a>`).join('')||(m.loc.length||m.recNow?'':'<span class="mini">🎧 audio deleted</span>');
+      const hasAudio=P.some(r=>r.FileUrl||r.pending),hasTr=m.srv.some(r=>r.TJsonId||r.TFinalId||r.TDocUrl||r.TSummary);
+      const del=m.recNow?'':`<select class="delsel" data-del="${esc(x.g)}" title="Delete"><option value="">🗑 Delete…</option><option value="audio" ${hasAudio?'':'disabled'}>Recording (audio) only</option><option value="transcript" ${hasTr?'':'disabled'}>Transcript only</option><option value="all">Entire meeting</option></select>`;
+      const recMin=P.reduce((s,r)=>s+(+r.Minutes||0),0);
+      return`<div class="mtg"><div class="hd"><span style="font-size:20px">🎙️</span><div style="flex:1;min-width:0"><div style="font-weight:600">${esc(p1.Task)}</div><div class="mini">${esc(fmtD(p1.Date))} · ${esc(minClock(m.startMin))}–${esc(m.end)} · ${fmtMin(m.span||recMin)}</div></div><div class="chips2">${v.chips}</div></div>
+        ${v.notes}${m.head&&m.head.TSummary?`<div class="sum">${esc(m.head.TSummary)}</div>`:''}${audio}<div class="ln">${v.btns}${links}${del}</div></div>`}).join('')||'<div class="mini">No recordings yet.</div>';
     $$('[data-tv]').forEach(b=>b.onclick=()=>openTranscript(b.dataset.tv));
     $$('[data-del]').forEach(sel=>sel.onchange=()=>{const w=sel.value;sel.value='';if(w)confirmDelete(sel.dataset.del,w)});
-    $$('[data-tr]').forEach(b=>b.onclick=async()=>{b.disabled=true;try{await api('retryTranscript',{Group:b.dataset.tr});toast('Queued for transcription');await sync()}catch(e){toast(e.message)}b.disabled=false});
+    bindMeetButtons($('#recList'));
     clearTimeout(renderMeet.poll);if(busy&&view==='meet')renderMeet.poll=setTimeout(()=>{if(view==='meet')sync()},30000);
   }).catch(e=>console.warn(e));
 }
@@ -1163,12 +1175,14 @@ async function storeSegment(R,seg){
   const blob=new Blob(seg.chunks,{type:R.mime}),ext=R.mime.includes('mp4')?'m4a':R.mime.includes('ogg')?'ogg':'webm',st=new Date(seg.start),en=new Date(seg.end);
   const rec={RecID:uid('R'),Group:R.group,Part:seg.idx,Parts:0,Offset:Math.round((seg.start-R.startMs)/1000),TaskID:R.taskId,Task:R.task,Date:dstr(st),Start:hm(st),End:hm(en),
     Minutes:Math.max(1,Math.round((seg.end-seg.start)/60000)),FileName:`${dstr(st)}_${hm(new Date(R.startMs)).replace(':','')}_${R.task.replace(/[^\w\- ]+/g,'').slice(0,36)}_part${seg.idx}.${ext}`,
-    mime:R.mime,blob,Owner:SESSION.user.Username,transcribe:R.transcribe};
+    mime:R.mime,blob,Owner:SESSION.user.Username,transcribe:R.transcribe,Device:deviceName(),storedAt:Date.now()};
+  if(R.stopping){rec.Parts=R.segCount;rec.MeetEnd=hm(new Date(R.endAt||seg.end))}       // total known only once Stop is pressed
   localUrls[rec.RecID]=URL.createObjectURL(blob);
-  try{await IDB.put(rec)}catch(e){console.warn('idb',e)}
+  try{await IDB.put(rec)}catch(e){console.warn('idb',e);toast('⚠ Could not save part '+seg.idx+' on this device: '+e.message,6000)}
+  setTimeout(()=>retryRecs(),300);                                                             // upload now, even while still recording
 }
 function stopRecording(){
-  if(!REC||REC.stopping)return;REC.stopping=true;clearInterval(REC.rot);clearInterval(REC.watch);$('#recHint').textContent='Saving…';updatePill();
+  if(!REC||REC.stopping)return;REC.stopping=true;REC.endAt=Date.now();clearInterval(REC.rot);clearInterval(REC.watch);$('#recHint').textContent='Saving…';updatePill();
   if(REC.cur&&REC.cur.mr.state!=='inactive')REC.cur.mr.stop();else if(REC.stored===REC.segCount)finishRec(REC)}
 /* opts.source: 'meet' (Meeting tab: may complete the task) | 'task' (task pane: never changes the task's status) */
 async function startRecording(id,opts){
@@ -1210,24 +1224,59 @@ async function finishRec(R){
   $('#recBtn').classList.remove('live');$('#recBtn').innerHTML='<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 15a3 3 0 0 0 3-3V6a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3Zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.92V21h2v-2.08A7 7 0 0 0 19 12h-2Z"/></svg>';
   $('#recHint').textContent='Tap to start · the screen stays awake while recording';$('#dimBtn').style.display='none';$('#dim').classList.remove('on');$('#recTask').disabled=false;$('#recTime').textContent='00:00';
   // stamp the total number of parts on every part of this meeting
-  const all=await IDB.all().catch(()=>[]);for(const r of all.filter(r=>r.Group===R.group)){r.Parts=R.segCount;await IDB.put(r)}
-  const end=new Date(),mins=Math.max(1,Math.round((end-R.start)/60000));
+  const end=new Date(R.endAt||Date.now()),mins=Math.max(1,Math.round((end-R.start)/60000));
+  const all=await IDB.all().catch(()=>[]);for(const r of all.filter(r=>r.Group===R.group)){r.Parts=R.segCount;r.MeetEnd=hm(end);await IDB.put(r)}
   if(SESSION){logTime(R.taskId,mins,'meeting','Recorded meeting',hm(R.start),hm(end));if(R.source==='meet'&&$('#recDone').checked)setStatus(R.taskId,'Completed')}
-  toast('🎙️ Saved '+fmtMin(mins)+(R.transcribe?' · uploading, then transcribing':' · uploading'),3500);updatePill();if(view==='tasks')renderTasks();renderMeet();refreshTaskPane();retryRecs();
+  toast('🎙️ Saved '+fmtMin(mins)+(R.transcribe?' · uploading, then transcribing':' · uploading'),3500);updatePill();if(view==='tasks')renderTasks();renderMeet();refreshTaskPane();retryRecs(true);
+  if(SESSION&&SESSION.expired)setTimeout(()=>forceLogout('Your session ended during the recording. Sign in again: the recording is safe on this device and uploads after you sign in.'),1500);
 }
 const myRec=r=>!r.Owner||(SESSION&&r.Owner===SESSION.user.Username);
-let uploading=false;
-async function retryRecs(){if(!cloud()||uploading)return;uploading=true;
+function deviceName(){return native()?'Android phone':/Android|iPhone/i.test(navigator.userAgent)?'phone browser':'laptop browser'}
+const blobB64=b=>new Promise((res,rej)=>{const fr=new FileReader();fr.onload=()=>res(String(fr.result).split(',')[1]||'');fr.onerror=()=>rej(new Error('Could not read the audio on this device'));fr.readAsDataURL(b)});
+const withTimeout=(p,ms,msg)=>Promise.race([p,new Promise((_,j)=>setTimeout(()=>j(new Error(msg||'Timed out')),ms))]);
+/* Audio uploader.
+   - every part is tried on its own: one failure never blocks the others
+   - failed parts retry by themselves after 30s, 1, 2, 4 … up to 30 min (and at once on app open, reconnect, sign-in, or "Retry upload")
+   - the copy on this device is deleted only after the server confirms the file is saved
+   - the server ignores a part it already has, so sending twice never duplicates
+   - a hung request times out, so the uploader can never get stuck */
+const UPL={running:false,since:0,timer:null,pending:0,lastErr:LS.get('tp_upErr',null)};
+async function retryRecs(force){
+  if(!cloud()||!SESSION||SESSION.expired)return;
+  if(UPL.running&&Date.now()-UPL.since<6*60000){if(force)UPL.again=true;return}
+  UPL.running=true;UPL.since=Date.now();UPL.again=false;let next=Infinity;
   try{
-    let pend=(await IDB.all().catch(()=>[])).filter(myRec);
-    // parts left behind by a crash/close during recording: give them a total so they can upload
-    for(const r of pend)if(!+r.Parts&&!(REC&&REC.group===r.Group)){r.Parts=pend.filter(x=>x.Group===r.Group).length;await IDB.put(r)}
-    pend=pend.filter(r=>+r.Parts>0).sort((a,b)=>(a.Group+String(a.Part).padStart(3,'0'))<(b.Group+String(b.Part).padStart(3,'0'))?-1:1);
-    for(const r of pend){try{const b64=await new Promise(res=>{const fr=new FileReader();fr.onload=()=>res(fr.result.split(',')[1]);fr.readAsDataURL(r.blob)});
-      const {blob,Owner,...meta}=r;const out=await api('uploadRec',{...meta,base64:b64});
-      const row={...meta,FileUrl:out.FileUrl,TStatus:out.TStatus||''};delete row.mime;delete row.transcribe;S.recordings.push(row);saveAll();await IDB.del(r.RecID)}catch(e){console.warn('rec upload',e);break}}
-  }finally{uploading=false}
-  if(view==='meet')renderMeet();refreshTaskPane()}
+    let pend=(await withTimeout(IDB.all(),15000,'Device storage did not answer').catch(()=>[])).filter(myRec);
+    // parts left by a crash/close during recording: once idle for 10 min, the highest part number is the total
+    for(const r of pend)if(!+r.Parts&&!(REC&&REC.group===r.Group)&&Date.now()-(r.storedAt||0)>10*60000){
+      const mx=Math.max(...pend.filter(x=>x.Group===r.Group).map(x=>+x.Part||1),...S.recordings.filter(x=>x.Group===r.Group).map(x=>+x.Part||1));
+      for(const x of pend.filter(x=>x.Group===r.Group&&!+x.Parts)){x.Parts=mx;await IDB.put(x)}}
+    pend.sort((a,b)=>(a.Group+String(a.Part).padStart(3,'0'))<(b.Group+String(b.Part).padStart(3,'0'))?-1:1);
+    for(const r of pend){
+      if(!force&&r.nextTry&&r.nextTry>Date.now()){next=Math.min(next,r.nextTry);continue}
+      try{
+        const b64=await blobB64(r.blob);
+        const {blob,Owner,tries,lastErr,nextTry,storedAt,...meta}=r;
+        const out=await api('uploadRec',{...meta,base64:b64},window.__UP_TIMEOUT||180000);
+        if(!out||!out.FileUrl)throw new Error('The server did not confirm the file was saved');
+        const row={...meta,FileUrl:out.FileUrl,TStatus:out.TStatus||''};delete row.mime;delete row.transcribe;
+        S.recordings=S.recordings.filter(x=>x.RecID!==row.RecID&&!(x.Group===row.Group&&+x.Part===+row.Part));S.recordings.push(row);saveAll();
+        await IDB.del(r.RecID);UPL.lastErr=null;LS.set('tp_upErr',null);
+        if(view==='meet')renderMeet();refreshTaskPane();
+      }catch(e){
+        if(SESSION&&SESSION.expired||!SESSION)break;
+        r.tries=(r.tries||0)+1;r.lastErr=e.message;r.nextTry=Date.now()+Math.min((window.__UPL_BASE||30000)*Math.pow(2,r.tries-1),30*60000);
+        try{await IDB.put(r)}catch(_){}
+        UPL.lastErr={msg:e.message,at:Date.now(),part:r.Part,task:r.Task};LS.set('tp_upErr',UPL.lastErr);next=Math.min(next,r.nextTry);
+      }
+    }
+    UPL.pending=(await IDB.all().catch(()=>[])).filter(myRec).length;
+  }finally{UPL.running=false}
+  clearTimeout(UPL.timer);if(UPL.again)UPL.timer=setTimeout(()=>retryRecs(true),500);else if(next<Infinity)UPL.timer=setTimeout(()=>retryRecs(),Math.max(1000,next-Date.now()));
+  updateAwake();if(view==='meet')renderMeet();refreshTaskPane()}
+setInterval(()=>{if(SESSION&&!document.body.classList.contains('locked'))retryRecs()},60000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&SESSION)retryRecs(true)});
+window.addEventListener('online',()=>retryRecs(true));
 
 
 /* ================= MEETING MODE (Android): decline calls while recording ================= */
@@ -1293,20 +1342,105 @@ async function checkMic(R){
 }
 
 
+
+/* ================= MEETING STATUS (same rules on the Meeting page and in the task pane) ================= */
+const clockMin=t=>{const p=String(t||'0:0').split(':');return(+p[0]||0)*60+(+p[1]||0)};
+const minClock=m=>{m=((Math.round(m)%1440)+1440)%1440;return pad(Math.floor(m/60))+':'+pad(m%60)};
+const TRMSG={};
+function meetInfo(x){
+  const P=x.parts,srv=P.filter(r=>!r.pending),loc=P.filter(r=>r.pending),r0=P[0];
+  const total=Math.max(0,...P.map(r=>+r.Parts||0)),srvSet=new Set(srv.map(r=>+r.Part||1)),srvParts=srvSet.size;
+  const startMin=clockMin(r0.Start)-Math.round((+r0.Offset||0)/60);
+  let end=P.map(r=>r.MeetEnd).find(Boolean);
+  if(!end){const l=S.timelog.find(l=>l.TaskID===r0.TaskID&&l.Source==='meeting'&&l.Date===r0.Date&&l.Start===minClock(startMin));end=l&&l.End}
+  const srvMin=srv.reduce((s,r)=>s+(+r.Minutes||0),0);
+  const span=end?((clockMin(end)-startMin+1440)%1440):0;
+  const missMin=total&&srvParts<total?(span?Math.max(0,span-srvMin):(total-srvParts)*8):0;
+  const head=srv.find(r=>r.TFinalId||r.TJoin)||srv[0];
+  const joined=head?(+head.TJoinedParts||(head.TFinalId?(total||srvParts):0)):0;
+  return{P,srv,loc,total,srvParts,startMin,end:end||P[P.length-1].End,span,srvMin,missMin,missApprox:!span,head,joined,
+    recNow:!!(REC&&REC.group===x.g),busy:srv.some(r=>/Queued|Processing|Joining/.test(r.TStatus||'')),fail:srv.find(r=>/^Failed/.test(r.TStatus||'')),
+    done:srv.filter(r=>r.TJsonId).length,device:(srv.find(r=>r.Device)||{}).Device||''};
+}
+/* ctx 'meet' → transcript opens in a pop-up; ctx 'pane' → opens inline in the task pane */
+function meetStatusHTML(x,ctx){
+  const m=meetInfo(x),g=esc(x.g),chips=[],notes=[],btns=[];
+  if(m.recNow){chips.push(`<span class="tst run">● Recording · part ${REC.segCount}</span>`);notes.push(`${m.srvParts} part${m.srvParts===1?'':'s'} already uploaded while recording.`)}
+  else if(m.loc.length){
+    const first=Math.min(...m.loc.map(r=>+r.Part||1)),err=m.loc.find(r=>r.lastErr);
+    chips.push(`<span class="tst up">⬆ Uploading ${first} of ${m.total||'?'}</span>`);
+    notes.push(err?`<span class="errl">⚠ Last upload error (part ${err.Part}, try ${err.tries}): ${esc(err.lastErr)}. Retrying by itself.</span>`:'Keep TactNote open until the upload finishes.');
+    btns.push(`<button data-upr="${g}">↻ Retry upload</button>`,`<button data-save="${g}">💾 Save audio to phone</button>`)}
+  else if(m.total&&m.srvParts<m.total){
+    chips.push(`<span class="tst bad">⚠ ${m.srvParts} of ${m.total} parts uploaded · ${m.missApprox?'about ':''}${m.missMin} min missing</span>`);
+    notes.push(`Open TactNote on the device you recorded with${m.device?' ('+esc(m.device)+')':''} to upload the rest.`)}
+  // transcript state
+  if(m.busy){chips.push(`<span class="tst run">Transcribing ${m.head&&m.head.TStatus==='Joining'?'· joining':m.done+'/'+m.srvParts}</span>`)}
+  else if(m.fail){chips.push(`<span class="tst bad">⚠ Transcription failed</span>`);notes.push(`<span class="errl">${esc(m.fail.TStatus.replace(/^Failed:\s*/,'').slice(0,140))}</span>`);
+    btns.push(`<button data-trn="${g}" data-mode="${m.total&&m.srvParts<m.total?'partial':'full'}">↻ Retry transcription</button>`)}
+  else if(m.head&&m.head.TFinalId){
+    const partial=m.joined<(m.total||m.srvParts);
+    chips.push(partial?`<span class="tst up">✓ Partial transcript (${m.joined} of ${m.total})</span>`:`<span class="tst ok">✓ Transcript</span>`);
+    btns.unshift(ctx==='meet'?`<button class="go" data-tv="${g}">View transcript</button>`:`<button data-tx="${g}">${openTx.has(x.g)?'▾ Hide transcript':'▸ Show transcript'}</button>`,`<a href="${esc(m.head.TDocUrl)}" target="_blank">Doc ↗</a>`);
+    if(partial&&m.srvParts===m.total&&!m.loc.length)btns.push(`<button data-trn="${g}" data-mode="full">⟳ Rebuild full transcript</button>`)}
+  if(S.transcribeReady&&!m.busy&&!m.recNow&&!(m.head&&m.head.TFinalId)&&!m.fail&&m.srv.some(r=>r.FileUrl)){
+    if(m.total&&m.srvParts<m.total)btns.push(`<button data-trn="${g}" data-mode="partial">✍ Transcribe available parts</button>`);
+    else if(!m.loc.length)btns.push(`<button data-trn="${g}" data-mode="full">✍ Transcribe</button>`)}
+  if(TRMSG[x.g]&&Date.now()-TRMSG[x.g].at<90000&&!(m.head&&m.head.TFinalId&&TRMSG[x.g].fid!==m.head.TFinalId))notes.push(`<span class="trmsg">${esc(TRMSG[x.g].msg)}</span>`);
+  return{m,chips:chips.join(''),notes:notes.map(n=>`<div class="mnote">${n}</div>`).join(''),btns:btns.join('')};
+}
+function bindMeetButtons(root){
+  root.querySelectorAll('[data-trn]').forEach(b=>b.onclick=()=>doTranscribe(b.dataset.trn,b.dataset.mode,b));
+  root.querySelectorAll('[data-upr]').forEach(b=>b.onclick=async()=>{b.disabled=true;b.textContent='Uploading…';toast('⬆ Retrying upload now…');await retryRecs(true);b.disabled=false});
+  root.querySelectorAll('[data-save]').forEach(b=>b.onclick=()=>saveLocalAudio(b.dataset.save));
+}
+async function doTranscribe(g,mode,btn){
+  const old=btn.textContent;btn.disabled=true;btn.textContent='…';
+  try{const r=await api('retryTranscript',{Group:g,mode},60000);
+    const msg=r&&r.message?r.message:'Queued for transcription';TRMSG[g]={msg,at:Date.now(),fid:(S.recordings.find(x=>(x.Group||x.RecID)===g&&x.TFinalId)||{}).TFinalId};
+    toast((r&&r.state==='missing'?'⚠ ':r&&r.state==='done'?'✓ ':'✍ ')+msg,7000);
+    await sync();
+  }catch(e){TRMSG[g]={msg:'✕ '+e.message,at:Date.now()};toast('✕ '+e.message,7000)}
+  finally{btn.disabled=false;btn.textContent=old;if(view==='meet')renderMeet();refreshTaskPane()}
+}
+async function saveLocalAudio(g){
+  const parts=(await IDB.all().catch(()=>[])).filter(r=>r.Group===g&&myRec(r));
+  if(!parts.length){toast('Nothing to save: every part is already uploaded');return}
+  if(native()){
+    const fs=window.Capacitor&&(Capacitor.Plugins&&Capacitor.Plugins.Filesystem||Capacitor.registerPlugin&&Capacitor.registerPlugin('Filesystem'));
+    if(!fs){toast('Saving needs the latest app version');return}
+    try{await fs.requestPermissions()}catch(e){}
+    let saved=0,where='',err='';
+    for(const r of parts){const data=await blobB64(r.blob);
+      for(const [dir,label] of [['DOCUMENTS','Documents/TactNote'],['EXTERNAL','Android/data/…/files/TactNote']]){
+        try{await fs.writeFile({path:'TactNote/'+r.FileName,data,directory:dir,recursive:true});saved++;where=label;break}catch(e){err=e.message}}}
+    toast(saved?`💾 Saved ${saved} of ${parts.length} part(s) to ${where}. They still upload as usual.`:'✕ Could not save: '+err,7000);
+  }else{
+    for(const r of parts){const a=document.createElement('a');a.href=URL.createObjectURL(r.blob);a.download=r.FileName;document.body.appendChild(a);a.click();a.remove()}
+    toast(`💾 Downloading ${parts.length} file(s). They still upload as usual.`,5000);
+  }
+}
+function txLine(l){return l.gap?`<div class="tl gapl">⚠ ${esc(l.text.replace(/^⚠\s*/,''))}</div>`
+  :`<div class="tl"><i>${esc(l.time)}</i>${l.speaker?`<b style="color:hsl(${hue(l.speaker)} 80% 75%)">${esc(l.speaker)}</b>`:''}${esc(l.text)}</div>`}
+function partialBanner(T){return T&&T.partial?`<div class="warnline gapw">⚠ Partial transcript: ${T.partsIncluded} of ${T.partsTotal} parts. ${esc((T.gaps||[]).map(g=>g.label).join('; '))}.</div>`:''}
+
 /* ================= DELETE MEETING DATA (never touches tasks or time logged) ================= */
 const DEL_TXT={
   audio:['Delete the recording?','Deletes this meeting\'s audio files from your Google Drive. The transcript, summary, tasks and time logged all stay.'],
   transcript:['Delete the transcript?','Deletes the English transcript, summary and Google Doc. The audio stays, so you can transcribe it again later. Tasks and time logged stay.'],
   all:['Delete the entire meeting?','Removes this meeting from the list and deletes its audio, transcript and Google Doc. Your tasks, action-item tasks and time logged are NOT touched. Delete those from the task board if you want to.']};
-function confirmDelete(group,what){
-  const P=S.recordings.filter(r=>(r.Group||r.RecID)===group),t=(P[0]||{}).Task||'this meeting';
+async function confirmDelete(group,what){
+  const P=S.recordings.filter(r=>(r.Group||r.RecID)===group);
+  const loc=(await IDB.all().catch(()=>[])).filter(r=>r.Group===group&&myRec(r));
+  const t=(P[0]||loc[0]||{}).Task||'this meeting';
+  const lost=what!=='transcript'&&loc.length?`<div class="warnline gapw">⚠ ${loc.length} part${loc.length>1?'s':''} of this meeting ${loc.length>1?'have':'has'} NOT uploaded yet. Deleting removes ${loc.length>1?'them':'it'} from this device for good. Use "💾 Save audio to phone" first if you want a copy.</div>`:'';
   openSheet(`<h2>🗑 ${DEL_TXT[what][0]}</h2><div style="font-weight:600;margin-bottom:6px">${esc(t)}</div>
     <div class="mini" style="font-size:13.5px;line-height:1.5">${DEL_TXT[what][1]}</div>
-    <div class="warnline">Deleted files go to Google Drive's trash. You can restore them there for 30 days.</div>
+    ${lost}<div class="warnline">Files already uploaded go to Google Drive's trash. You can restore them there for 30 days.</div>
     <div class="acts"><button class="btn gh" data-back="1">Cancel</button><button class="btn dg" id="delGo">Delete</button></div>`);bindBack();
   $('#delGo').onclick=async()=>{const b=$('#delGo');b.disabled=true;b.textContent='Deleting…';
     try{
-      if(cloud())await api('deleteMeeting',{Group:group,what});
+      if(cloud()&&P.length)await api('deleteMeeting',{Group:group,what});
       if(what==='all')S.recordings=S.recordings.filter(r=>(r.Group||r.RecID)!==group);
       else S.recordings.forEach(r=>{if((r.Group||r.RecID)!==group)return;if(what==='audio')r.FileUrl='';else{r.TStatus='';r.TJsonId='';r.TDocUrl='';r.TSummary='';r.TFinalId=''}});
       if(what!=='transcript'){const pend=await IDB.all().catch(()=>[]);for(const r of pend)if(r.Group===group)await IDB.del(r.RecID)}
@@ -1330,32 +1464,28 @@ async function renderTaskMeetings(id){
   const groups=Object.values(G).map(x=>{x.parts.sort((a,b)=>(+a.Part||1)-(+b.Part||1));return x}).sort((a,b)=>(b.parts[0].Date+b.parts[0].Start)<(a.parts[0].Date+a.parts[0].Start)?-1:1);
   let html=REC&&REC.taskId===id?`<div class="tpr live"><span class="rd"></span> Recording now… stop it with the button above</div>`:'';
   let busy=false;
-  html+=groups.map(x=>{const P=x.parts,p1=P[0],last=P[P.length-1],mins=P.reduce((s,r)=>s+(+r.Minutes||0),0),nParts=+p1.Parts||P.length,done=P.filter(r=>r.TStatus==='Done'||r.TJsonId).length,fail=P.find(r=>/^Failed/.test(r.TStatus||''));
-    let st='',btn='';
-    if(P.some(r=>r.pending))st='<span class="tst up">⬆ Uploading…</span>';
-    else if(p1.TDocUrl){st='<span class="tst ok">✓ Transcript</span>';btn=`<button data-tx="${esc(x.g)}">${openTx.has(x.g)?'▾ Hide transcript':'▸ Show transcript'}</button><a href="${esc(p1.TDocUrl)}" target="_blank">Doc ↗</a>`}
-    else if(fail){st='<span class="tst bad">⚠ Failed</span>';btn=`<button data-tr2="${esc(x.g)}">↻ Retry</button>`}
-    else if(P.some(r=>/Queued|Processing|Joining/.test(r.TStatus||''))){busy=true;st=`<span class="tst run">Transcribing ${p1.TStatus==='Joining'?'· joining':done+'/'+nParts}</span>`}
-    else if(S.transcribeReady&&P.some(r=>r.FileUrl))btn=`<button data-tr2="${esc(x.g)}">✍ Transcribe</button>`;
-    const aud=P.filter(r=>r.FileUrl).map((r,i)=>`<a href="${esc(r.FileUrl)}" target="_blank">🎧 ${P.length>1?'Part '+(i+1):'Audio'}</a>`).join('');
-    return`<div class="tpr"><div class="row"><span>🎙️</span><div style="flex:1;min-width:0"><b>${esc(fmtD(p1.Date))} · ${esc(p1.Start)}–${esc(last.End)}</b> <span class="mini">· ${fmtMin(mins)}</span></div>${st}</div>
-      ${p1.TSummary?`<div class="sum">${esc(p1.TSummary)}</div>`:''}<div class="ln">${btn}${aud}</div><div class="tpx" id="tpx-${esc(x.g)}"></div></div>`}).join('');
+  html+=groups.map(x=>{const v=meetStatusHTML(x,'pane'),m=v.m,P=m.P,p1=P[0];if(m.busy)busy=true;
+    const aud=m.srv.filter(r=>r.FileUrl).map(r=>`<a href="${esc(r.FileUrl)}" target="_blank">🎧 ${P.length>1?'Part '+(+r.Part||1):'Audio'}</a>`).join('');
+    return`<div class="tpr"><div class="row"><span>🎙️</span><div style="flex:1;min-width:0"><b>${esc(fmtD(p1.Date))} · ${esc(minClock(m.startMin))}–${esc(m.end)}</b> <span class="mini">· ${fmtMin(m.span||P.reduce((s,r)=>s+(+r.Minutes||0),0))}</span></div></div>
+      <div class="chips2" style="margin-top:6px">${v.chips}</div>${v.notes}
+      ${m.head&&m.head.TSummary?`<div class="sum">${esc(m.head.TSummary)}</div>`:''}<div class="ln">${v.btns}${aud}</div><div class="tpx" id="tpx-${esc(x.g)}"></div></div>`}).join('');
   el.innerHTML=html||'<div class="mini" style="padding:8px 0">No meetings recorded for this task yet.</div>';
   $$('#tpList [data-tx]').forEach(b=>b.onclick=()=>{const g=b.dataset.tx;if(openTx.has(g)){openTx.delete(g);$('#tpx-'+CSS.escape(g)).innerHTML='';b.textContent='▸ Show transcript'}else{openTx.add(g);b.textContent='▾ Hide transcript';loadInlineTx(g)}});
-  $$('#tpList [data-tr2]').forEach(b=>b.onclick=async()=>{b.disabled=true;try{await api('retryTranscript',{Group:b.dataset.tr2});toast('Queued for transcription');await sync()}catch(e){toast(e.message)}});
+  bindMeetButtons(el);
   openTx.forEach(g=>{if($('#tpx-'+CSS.escape(g)))loadInlineTx(g)});
   clearTimeout(renderTaskMeetings.poll);if(busy)renderTaskMeetings.poll=setTimeout(()=>{if($('#tpList'))sync()},30000);
 }
 const txCache={};
 async function loadInlineTx(g){
   const box=$('#tpx-'+CSS.escape(g));if(!box)return;
-  if(!txCache[g]){box.innerHTML='<div class="mini">Loading transcript…</div>';try{txCache[g]=await api('getTranscript',{Group:g})}catch(e){box.innerHTML=`<div class="mini">✕ ${esc(e.message)}</div>`;return}}
+  const fid=(S.recordings.find(r=>(r.Group||r.RecID)===g&&r.TFinalId)||{}).TFinalId;if(txCache[g]&&txCache[g].__fid!==fid)delete txCache[g];
+  if(!txCache[g]){box.innerHTML='<div class="mini">Loading transcript…</div>';try{txCache[g]=await api('getTranscript',{Group:g});txCache[g].__fid=fid}catch(e){box.innerHTML=`<div class="mini">✕ ${esc(e.message)}</div>`;return}}
   const T=txCache[g],ai=T.action_items||[];if(!$('#tpx-'+CSS.escape(g)))return;
   box.innerHTML=`<div class="trx">
     ${(T.decisions||[]).length?`<h4>Decisions</h4>${T.decisions.map(d=>`<div class="ai">✔ ${esc(d)}</div>`).join('')}`:''}
     <h4>Action items</h4>${ai.length?ai.map((a,i)=>`<div class="ai"><span>☐ ${esc(a.task)}${a.owner?` <span class="mini">· ${esc(a.owner)}</span>`:''}${a.due?` <span class="mini">· by ${esc(a.due)}</span>`:''}</span><button class="btn gh" data-ai2="${i}">＋ Task</button></div>`).join(''):'<div class="mini">None found.</div>'}
     <h4>Transcript${T.languages&&T.languages.length?` <span class="mini" style="text-transform:none;letter-spacing:0">· spoken: ${esc(T.languages.join(', '))}</span>`:''}</h4>
-    <div class="tpscroll">${(T.transcript||[]).map(l=>`<div class="tl"><i>${esc(l.time)}</i>${l.speaker?`<b style="color:hsl(${hue(l.speaker)} 80% 75%)">${esc(l.speaker)}</b>`:''}${esc(l.text)}</div>`).join('')||'<div class="mini">No speech found.</div>'}</div></div>`;
+    ${partialBanner(T)}<div class="tpscroll">${(T.transcript||[]).map(txLine).join('')||'<div class="mini">No speech found.</div>'}</div></div>`;
   box.querySelectorAll('[data-ai2]').forEach(b=>b.onclick=()=>{addActionTask(T,ai[+b.dataset.ai2],b);toast('Task added')});
 }
 
@@ -1368,18 +1498,18 @@ async function openTranscript(group){
   const ai=T.action_items||[];
   openSheet(`<div class="trbar"><button class="backb" data-back="1"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>Back</button><span class="tt2">${esc(T.task)}</span></div><div class="trx"><h2 style="margin-bottom:4px">${esc(T.task)}</h2>
     <div class="mini">${esc(fmtD(T.date))} · ${esc(T.start)}–${esc(T.end)} · ${fmtMin(T.minutes)}${T.languages&&T.languages.length?' · Spoken: '+esc(T.languages.join(', ')):''}</div>
-    <div class="warnline">AI translation to English. Check names, numbers and amounts before sharing.</div>
+    <div class="warnline">AI translation to English. Check names, numbers and amounts before sharing.</div>${partialBanner(T)}
     <h4>Summary</h4><div style="font-size:14px;line-height:1.55">${esc(T.summary||'—')}</div>
     ${(T.decisions||[]).length?`<h4>Decisions</h4>${T.decisions.map(d=>`<div class="ai">✔ ${esc(d)}</div>`).join('')}`:''}
     <h4>Action items ${ai.length>1?`<button class="btn gh" id="aiAll" style="float:right;font-size:11px;padding:5px 10px;text-transform:none;letter-spacing:0">＋ Add all as tasks</button>`:''}</h4>
     ${ai.length?ai.map((a,i)=>`<div class="ai"><span>☐ ${esc(a.task)}${a.owner?` <span class="mini">· ${esc(a.owner)}</span>`:''}${a.due?` <span class="mini">· by ${esc(a.due)}</span>`:''}</span><button class="btn gh" data-ai="${i}">＋ Task</button></div>`).join(''):'<div class="mini">None found.</div>'}
     <h4>Transcript <span style="float:right;text-transform:none;letter-spacing:0"><button class="btn gh" id="trCopy" style="font-size:11px;padding:5px 10px">Copy</button>${p1.TDocUrl?` <a class="btn gh" href="${esc(p1.TDocUrl)}" target="_blank" style="font-size:11px;padding:5px 10px;text-decoration:none">Doc ↗</a>`:''}</span></h4>
-    ${(T.transcript||[]).map(l=>`<div class="tl"><i>${esc(l.time)}</i>${l.speaker?`<b style="color:hsl(${hue(l.speaker)} 80% 75%)">${esc(l.speaker)}</b>`:''}${esc(l.text)}</div>`).join('')||'<div class="mini">No speech found.</div>'}
+    ${(T.transcript||[]).map(txLine).join('')||'<div class="mini">No speech found.</div>'}
     <div class="acts"><button class="btn gh" id="trClose">← Back to meetings</button></div></div>`);
   const addTask=(a,btn)=>addActionTask(T,a,btn);
   $$('#sheet [data-ai]').forEach(b=>b.onclick=()=>{addTask(ai[+b.dataset.ai],b);toast('Task added')});
   if($('#aiAll'))$('#aiAll').onclick=()=>{$$('#sheet [data-ai]').forEach(b=>{if(!b.disabled)addTask(ai[+b.dataset.ai],b)});$('#aiAll').disabled=true;toast(ai.length+' tasks added')};
-  $('#trCopy').onclick=()=>{const txt=`${T.task} · ${T.date} ${T.start}-${T.end}\n\nSUMMARY\n${T.summary||''}\n\nDECISIONS\n${(T.decisions||[]).map(d=>'- '+d).join('\n')}\n\nACTION ITEMS\n${ai.map(a=>'- '+a.task+(a.owner?' ('+a.owner+')':'')+(a.due?' by '+a.due:'')).join('\n')}\n\nTRANSCRIPT\n${(T.transcript||[]).map(l=>`[${l.time}] ${l.speaker?l.speaker+': ':''}${l.text}`).join('\n')}`;
+  $('#trCopy').onclick=()=>{const txt=`${T.task} · ${T.date} ${T.start}-${T.end}\n\nSUMMARY\n${T.summary||''}\n\nDECISIONS\n${(T.decisions||[]).map(d=>'- '+d).join('\n')}\n\nACTION ITEMS\n${ai.map(a=>'- '+a.task+(a.owner?' ('+a.owner+')':'')+(a.due?' by '+a.due:'')).join('\n')}\n\nTRANSCRIPT\n${(T.transcript||[]).map(l=>l.gap?`[${l.time}] ${l.text}`:`[${l.time}] ${l.speaker?l.speaker+': ':''}${l.text}`).join('\n')}`;
     navigator.clipboard.writeText(txt).then(()=>toast('Copied')).catch(()=>toast('Copy not allowed here'))};
   $('#trClose').onclick=closeSheet;bindBack();
 }
@@ -1482,7 +1612,7 @@ const KA=()=>native()&&window.Capacitor&&(Capacitor.Plugins&&Capacitor.Plugins.K
 const AWAKE={on:false,lock:null};
 const awakeSupported=()=>native()?!!KA():('wakeLock' in navigator);
 async function updateAwake(){
-  const need=!!SESSION&&((REC&&CFG.awakeRec!==false)||(TIMER&&CFG.awakeTimer));
+  const need=!!SESSION&&((REC&&CFG.awakeRec!==false)||(TIMER&&CFG.awakeTimer)||(UPL.pending>0&&CFG.awakeRec!==false&&!document.hidden));
   try{
     if(native()){const k=KA();if(!k)return;if(need&&!AWAKE.on){await k.keepAwake();AWAKE.on=true}else if(!need&&AWAKE.on){await k.allowSleep();AWAKE.on=false}}
     else if('wakeLock' in navigator){
@@ -1621,7 +1751,12 @@ $('#pwSave').onclick=async()=>{const o=$('#pwOld').value,n=$('#pwNew').value,n2=
   try{await api('changePassword',{old:o,new:n});SESSION.defaultPw=false;LS.set('tp_session',SESSION);['#pwOld','#pwNew','#pwNew2'].forEach(x=>$(x).value='');$('#pwMsg').textContent='✓ Password changed';renderBanner()}
   catch(e){$('#pwMsg').textContent='✕ '+e.message}};
 $('#sUrlB').onclick=()=>{CFG.apiUrl=$('#sUrl').value.trim();saveAll();toast('Server saved');sync()};
-$('#logoutB').onclick=()=>{if(confirm('Sign out of TactNote?'))logout()};
+$('#logoutB').onclick=async()=>{
+  const n=(await IDB.all().catch(()=>[])).filter(myRec).length;
+  if(REC&&!confirm('A meeting is recording. Signing out stops it (what was recorded so far is kept). Sign out?'))return;
+  if(n){if(!confirm(`⚠ ${n} recording part${n>1?'s have':' has'} not uploaded yet.\n\nThey stay safely on this device and upload after you sign in again.\nDo NOT uninstall the app or clear its data until they have uploaded.\n\nSign out anyway?`))return}
+  else if(!REC&&!confirm('Sign out of TactNote?'))return;
+  logout()};
 
 /* ================= LOGIN ================= */
 const lpw=$('#lpw'),ldots=$('#ldots'),lbox=$('#lpwBox'),lstage=$('#lstage'),lbtn=$('#lbtn');
@@ -1696,7 +1831,7 @@ function enterApp(welcome){
     saveAll()}catch(e){}['tp_state','tp_outbox','tp_timer'].forEach(k=>localStorage.removeItem(k))}
   $('#usersSec').style.display=$('#trSec').style.display=SESSION.user.Role==='admin'?'block':'none';$('#uList').innerHTML='';
   document.body.classList.remove('locked');document.body.dataset.entered='1';applyBg();go('tasks');sync();scheduleAlarms();updateAwake();
-  fillSideUser();if(welcome)showWelcome();
+  fillSideUser();if(welcome)showWelcome();setTimeout(()=>retryRecs(true),1500);
 }
 /* ================= SESSION RULES =================
    Web: signed out 1 hour after sign-in.
@@ -1721,7 +1856,7 @@ $('#fpBtn').onclick=bioUnlock;$('#bioBtn').onclick=bioUnlock;
 $('#bioPw').onclick=()=>{const keep=SESSION;showLogin();$('#luser').value=keep.user.Username;lpw.focus()};
 $('#bioTog').onchange=async()=>{if($('#bioTog').checked){if(!(await bioAvailable())){toast('Set up a fingerprint in Android settings first');$('#bioTog').checked=false;return}}SESSION.bio=$('#bioTog').checked;LS.set('tp_session',SESSION);toast(SESSION.bio?'Fingerprint unlock on':'Fingerprint off: password needed each time')};
 // web: hard 1-hour limit
-setInterval(()=>{if(SESSION&&!document.body.classList.contains('locked')&&SESSION.exp<Date.now())forceLogout(native()?'Session ended. Please sign in again.':'Signed out after 1 hour. Please sign in again.')},20000);
+setInterval(()=>{if(SESSION&&!REC&&!document.body.classList.contains('locked')&&SESSION.exp<Date.now())forceLogout(native()?'Session ended. Please sign in again.':'Signed out after 1 hour. Please sign in again.')},20000);
 // android: lock again when coming back after 1 minute away
 let hiddenAt=0;
 document.addEventListener('visibilitychange',()=>{if(document.hidden){hiddenAt=Date.now();return}
